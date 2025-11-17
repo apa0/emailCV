@@ -21,6 +21,7 @@ All six production features are fully implemented and tested:
 - **Full-screen Camera Background**: Webcam feed now covers entire viewport as immersive background
 - **Mirrored Motion Tracking**: Hand movements mirror naturally (like looking in a mirror) for intuitive interaction
 - **Fixed Dwell Detection**: Resolved timer reset bug - countdown now works correctly for corner selection
+- **Demo Mode by Default**: Application now shows demo mode with gesture interface immediately, making authentication optional for testing
 
 **Updated Corner Categories**:
 - **Top-left**: "Needs reply" → Action queue for recruiters, friends, brand deals, school/work (Gmail label: Reply)
