@@ -72,15 +72,17 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
           </div>
         </div>
 
-        {/* Menu Bar */}
+        {/* Address Bar */}
         <div className="window-body" style={{ margin: 0, padding: 0 }}>
-          <menu role="tablist" style={{ margin: 0 }}>
-            <li role="tab">File</li>
-            <li role="tab">Edit</li>
-            <li role="tab">View</li>
-            <li role="tab">Favorites</li>
-            <li role="tab">Help</li>
-          </menu>
+          <div style={{ padding: '4px', borderBottom: '1px solid #808080', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ fontSize: '12px' }}>Address:</span>
+            <input 
+              type="text" 
+              value={`mailto:${message.sender}`} 
+              readOnly 
+              style={{ flex: 1 }}
+            />
+          </div>
 
           {/* Email Content Area */}
           <div style={{ padding: '16px', minHeight: '300px', maxHeight: '400px', overflow: 'auto', background: 'white' }}>
