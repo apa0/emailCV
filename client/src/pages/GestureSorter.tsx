@@ -314,7 +314,6 @@ export default function GestureSorter() {
               message={currentMessage}
               onSkip={handleSkip}
               animateToCorner={animatingToCorner}
-              handPosition={handPosition}
             />
           </div>
         </div>
