@@ -252,7 +252,7 @@ export default function GestureSorter() {
   const showCompleteState = !messagesLoading && messages && currentMessageIndex >= messages.length;
 
   return (
-    <div className="w-screen h-screen bg-background overflow-hidden relative" data-testid="gesture-sorter">
+    <div className="w-screen h-screen overflow-hidden relative" data-testid="gesture-sorter">
       {/* Demo mode banner */}
       {isDemoMode && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-primary/10 border border-primary/30 rounded-lg px-4 py-2 shadow-lg" data-testid="demo-mode-banner">
@@ -326,7 +326,7 @@ export default function GestureSorter() {
 
       {/* Email card in center */}
       {currentMessage && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
           <div className="pointer-events-auto">
             <EmailCard
               message={currentMessage}

@@ -38,7 +38,7 @@ export function CornerZone({ zone, label, action, isActive, dwellProgress }: Cor
 
   return (
     <motion.div
-      className={`fixed ${positionClass} flex flex-col items-center gap-2`}
+      className={`fixed ${positionClass} flex flex-col items-center gap-2 z-10`}
       animate={{
         scale: isActive ? 1.1 : isCompleted ? 1.2 : 1,
         opacity: isActive ? 0.9 : isCompleted ? 1 : 0.5,
