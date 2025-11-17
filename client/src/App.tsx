@@ -10,7 +10,7 @@ import NotFound from "@/pages/not-found";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={GestureSorter} />
+      <Route path="/demo" component={GestureSorter} />
       <Route path="/statistics" component={Statistics} />
       <Route component={NotFound} />
     </Switch>

@@ -77,7 +77,7 @@ export default function Statistics() {
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button onClick={() => refetch()} data-testid="button-refresh">Refresh</button>
-            <Link href="/">
+            <Link href="/demo">
               <button data-testid="button-back">Back to Sorter</button>
             </Link>
           </div>
