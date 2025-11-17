@@ -1,0 +1,25 @@
+You are an expert full stack engineer working inside Replit. Your task is to build a production ready web app that lets a user sort Gmail messages using hand gestures and Replit connectors.
+
+Overall idea  
+Create a single page web app that uses the webcam to track a single hand and shows one email at a time in the center of the screen. The email should look like a digital letter card. The four screen corners represent four folders or labels in Gmail. For the first version use these categories mapped to corners in a clear and consistent way: top left Important, top right Reply, bottom left Unsubscribe, bottom right Trash.
+
+Gmail and Replit requirements  
+Use official Replit Gmail connectors to authenticate and access the inbox. Do not invent any fake APIs. The app must show a Gmail login or Connect Gmail button in one corner of the UI before any messages appear. After login, load messages from the inbox and show them one by one in the center card.
+
+Gesture interaction and behavior  
+Use the webcam in the browser and a standard hand tracking library such as MediaPipe Hands or a similar option that runs in the browser. Track the main hand position and map it to screen regions. When the user moves their hand and keeps it clearly inside one corner region for a short dwell time, treat that as a decision to sort the current email into that corner category.
+
+When a sorting decision is made do all of the following.  
+Apply the corresponding Gmail label or action through the connector such as mark as important, add to a Reply label, move to Trash, or add an Unsubscribe label. Animate the email card visually flying or sliding from the center into the chosen corner folder icon. Then automatically load the next email into the center card.
+
+Undo behavior  
+Support an undo gesture based on a thumbs down pose. When the user shows a clear thumbs down, undo the last action if possible. That means remove the label or reverse the move in Gmail through the connector and bring that email card back into the center. Show a short visual confirmation for the undo.
+
+User interface details  
+Keep the screen very clean. One email card in the middle, four corner folder icons with short labels, and a clear indication of where the hand position currently is such as a small cursor, glow, or highlight in the active corner. The Gmail login or Connect button should sit in one corner of the app before auth, then be replaced by that corner folder once auth succeeds. Make sure there is also a small text button or icon to skip an email without sorting in case the gesture is misread.
+
+Technical stack and structure  
+Use a Replit friendly stack such as a React front end with a minimal backend only if needed. Keep all Gmail calls and secrets handled correctly through Replit connectors and environment variables. Organize the code with a clear folder structure for components, hooks for gesture handling, and services for Gmail actions.
+
+How to proceed  
+First, restate the requirements in your own words and propose a short architecture plan including libraries for hand tracking and how you will integrate the Replit Gmail connector. Wait for my confirmation. After I confirm, scaffold a Replit template for this project with clear setup instructions and commands so other builders can fork it easily. Then implement the app step by step, explaining the key decisions as you go.
