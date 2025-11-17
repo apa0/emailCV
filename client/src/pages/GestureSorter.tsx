@@ -48,13 +48,17 @@ export default function GestureSorter() {
   // Show demo mode notification
   useEffect(() => {
     if (isDemoMode && messagesResponse?.scopeError) {
-      toast({
-        title: "Demo Mode",
-        description: messagesResponse.scopeError,
-        duration: 8000,
-      });
+      // Small delay to ensure toast renders after page load
+      const timer = setTimeout(() => {
+        toast({
+          title: "Demo Mode",
+          description: messagesResponse.scopeError,
+          duration: 10000,
+        });
+      }, 500);
+      return () => clearTimeout(timer);
     }
-  }, [isDemoMode, messagesResponse?.scopeError, toast]);
+  }, [isDemoMode, messagesResponse?.scopeError]);
 
   // Label message mutation
   const labelMutation = useMutation({
@@ -211,6 +215,15 @@ export default function GestureSorter() {
 
   return (
     <div className="w-screen h-screen bg-background overflow-hidden relative" data-testid="gesture-sorter">
+      {/* Demo mode banner */}
+      {isDemoMode && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-primary/10 border border-primary/30 rounded-lg px-4 py-2 shadow-lg" data-testid="demo-mode-banner">
+          <p className="text-sm text-foreground font-medium">
+            Demo Mode: Using mock data (Gmail connector needs additional scopes)
+          </p>
+        </div>
+      )}
+
       {/* Corner zones */}
       <CornerZone
         zone="top-left"
