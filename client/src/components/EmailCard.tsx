@@ -1,13 +1,59 @@
 import { type GmailMessage } from "@shared/schema";
 import { motion } from "framer-motion";
+import { useRef, useEffect } from "react";
+
+interface HandPosition {
+  x: number;
+  y: number;
+  confidence: number;
+}
 
 interface EmailCardProps {
   message: GmailMessage;
   onSkip: () => void;
   animateToCorner?: "top-left" | "top-right" | "bottom-left" | "bottom-right" | null;
+  handPosition?: HandPosition | null;
 }
 
-export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) {
+export function EmailCard({ message, onSkip, animateToCorner, handPosition }: EmailCardProps) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const prevHandYRef = useRef<number | null>(null);
+
+  // Handle gesture-based scrolling
+  useEffect(() => {
+    if (!handPosition || !contentRef.current) {
+      prevHandYRef.current = null;
+      return;
+    }
+
+    const content = contentRef.current;
+    const rect = content.getBoundingClientRect();
+    
+    // Check if hand is over the email content area
+    const handX = handPosition.x * window.innerWidth;
+    const handY = handPosition.y * window.innerHeight;
+    
+    const isOverContent = 
+      handX >= rect.left && 
+      handX <= rect.right && 
+      handY >= rect.top && 
+      handY <= rect.bottom;
+
+    if (isOverContent && handPosition.confidence > 0.5) {
+      if (prevHandYRef.current !== null) {
+        // Calculate scroll delta (inverted for natural scrolling)
+        const deltaY = (handPosition.y - prevHandYRef.current) * window.innerHeight;
+        
+        // Scroll the content (multiply by 2 for more responsive scrolling)
+        content.scrollTop -= deltaY * 2;
+      }
+      
+      prevHandYRef.current = handPosition.y;
+    } else {
+      prevHandYRef.current = null;
+    }
+  }, [handPosition]);
+
 
   const getInitials = (name: string) => {
     const parts = name.split(" ");
@@ -83,7 +129,7 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
           </div>
 
           {/* Email Content Area */}
-          <div style={{ padding: '16px', minHeight: '150px', maxHeight: '200px', overflow: 'auto', background: 'white' }}>
+          <div ref={contentRef} style={{ padding: '16px', minHeight: '150px', maxHeight: '200px', overflow: 'auto', background: 'white' }}>
             {/* Email Header */}
             <div style={{ borderBottom: '2px solid #000080', paddingBottom: '12px', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
