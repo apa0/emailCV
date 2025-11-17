@@ -2,7 +2,25 @@
 
 **Sort your real Gmail inbox with hand gestures in a Windows 98 interface.**
 
-https://github.com/user-attachments/assets/[demo-video-placeholder]
+## 📸 Screenshots & Demo
+
+> **Note**: Add screenshots and demo GIF here to showcase the application
+
+### Suggested Screenshots:
+1. **Home screen** - Webcam background with Windows 98 popup and thumbs-up gesture
+2. **Email sorting** - Hand cursor hovering over corner zone with progress ring
+3. **Email card** - Windows 98 browser-style email display
+4. **Statistics dashboard** - Analytics and sorting patterns
+5. **Corner zones** - All four zones highlighted with their icons
+
+### Demo GIF/Video:
+- Screen recording showing:
+  1. Thumbs-up gesture to authenticate
+  2. Hand moving to corners to sort emails
+  3. Visual feedback (progress rings, animations)
+  4. Email flying to corner on completion
+
+---
 
 ## 🎯 What Makes This Compelling
 
@@ -99,7 +117,7 @@ Once authenticated, you're at `/demo` - the main gesture sorter:
 
 ### Keyboard Shortcuts
 - **Space** - Skip to next email
-- **U** - Undo last action
+- **U** - Undo last action (currently keyboard-only; gesture coming soon)
 
 ### Logout
 - Click "Log Out" button on email card to disconnect Gmail
@@ -362,6 +380,15 @@ Given more time, here's what would make this even better:
     - Reduce MediaPipe model size
     - Implement virtual scrolling for email list
     - Cache frequent API responses
+
+---
+
+## 📚 Documentation
+
+- **[README.md](./README.md)** - This file (overview, setup, tech stack)
+- **[GESTURE_GUIDE.md](./GESTURE_GUIDE.md)** - Comprehensive gesture controls guide
+- **[design_guidelines.md](./design_guidelines.md)** - Design system and UI guidelines
+- **[replit.md](./replit.md)** - Project context and development history
 
 ---
 
