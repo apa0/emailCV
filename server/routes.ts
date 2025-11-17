@@ -1,6 +1,13 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { getUncachableGmailClient, getHeader } from "./gmail";
+import { 
+  getAuthUrl, 
+  getTokensFromCode, 
+  getGmailClient, 
+  isAuthenticated,
+  clearAuth,
+  getHeader 
+} from "./gmail";
 import { 
   labelMessageSchema, 
   undoActionSchema, 
@@ -11,10 +18,63 @@ import {
 import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // OAuth Routes
+  // GET /api/oauth/google/start - Start OAuth flow
+  app.get("/api/oauth/google/start", (req, res) => {
+    try {
+      const authUrl = getAuthUrl(req);
+      res.json({ authUrl });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to generate auth URL", message: error.message });
+    }
+  });
+
+  // GET /oauth2callback - Handle OAuth callback
+  app.get("/oauth2callback", async (req, res) => {
+    try {
+      const code = req.query.code as string;
+      const state = req.query.state as string;
+      
+      if (!code) {
+        return res.status(400).send('Authorization code missing');
+      }
+
+      // Verify state to prevent CSRF attacks
+      if (!state || state !== req.session.oauthState) {
+        console.error('Invalid OAuth state parameter');
+        return res.status(403).send('Invalid state parameter - possible CSRF attack');
+      }
+
+      // Clear the state after verification
+      req.session.oauthState = null;
+
+      const tokens = await getTokensFromCode(code);
+      req.session.googleTokens = tokens;
+
+      // Redirect to app with success
+      res.redirect('/?auth=success');
+    } catch (error: any) {
+      console.error('OAuth callback error:', error);
+      res.redirect('/?auth=error');
+    }
+  });
+
+  // POST /api/oauth/google/logout - Clear OAuth session
+  app.post("/api/oauth/google/logout", (req, res) => {
+    clearAuth(req);
+    res.json({ success: true });
+  });
+
   // GET /api/gmail/status - Check Gmail connection status
   app.get("/api/gmail/status", async (req, res) => {
     try {
-      await getUncachableGmailClient();
+      const authenticated = isAuthenticated(req);
+      if (!authenticated) {
+        return res.json({ connected: false, needsAuth: true });
+      }
+      
+      // Try to get client to verify token is still valid
+      await getGmailClient(req);
       res.json({ connected: true });
     } catch (error: any) {
       res.json({ connected: false, error: error.message });
@@ -27,11 +87,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     let scopeErrorMessage = '';
 
     try {
-      // Try real Gmail API first
-      const gmail = await getUncachableGmailClient();
+      // Check if authenticated
+      if (!isAuthenticated(req)) {
+        useMockData = true;
+        scopeErrorMessage = 'Not authenticated with Google. Please sign in. Using demo data.';
+      } else {
+        // Try real Gmail API first
+        const gmail = await getGmailClient(req);
       
-      try {
-        const listResponse = await gmail.users.messages.list({
+        try {
+          const listResponse = await gmail.users.messages.list({
           userId: 'me',
           maxResults: 50,
           q: 'in:inbox',
@@ -73,15 +138,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           })
         );
 
-        return res.json(messageDetails);
-      } catch (gmailError: any) {
-        // Check if it's a scope/permission error
-        if (gmailError.code === 403 || gmailError.message?.includes('insufficient')) {
-          console.warn('Gmail API scope insufficient - falling back to mock data');
-          useMockData = true;
-          scopeErrorMessage = 'Gmail connector requires gmail.readonly and gmail.modify scopes. Using demo data.';
-        } else {
-          throw gmailError;
+          return res.json(messageDetails);
+        } catch (gmailError: any) {
+          // Check if it's a scope/permission error
+          if (gmailError.code === 403 || gmailError.message?.includes('insufficient')) {
+            console.warn('Gmail API scope insufficient - falling back to mock data');
+            useMockData = true;
+            scopeErrorMessage = 'Gmail connector requires gmail.readonly and gmail.modify scopes. Using demo data.';
+          } else {
+            throw gmailError;
+          }
         }
       }
     } catch (error: any) {
@@ -497,7 +563,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/gmail/labels - Fetch available Gmail labels
   app.get("/api/gmail/labels", async (req, res) => {
     try {
-      const gmail = await getUncachableGmailClient();
+      if (!isAuthenticated(req)) {
+        // Return default labels if not authenticated
+        return res.json([
+          { id: 'important', name: 'Important', type: 'system' },
+          { id: 'reply', name: 'Reply', type: 'user' },
+          { id: 'unsubscribe', name: 'Unsubscribe', type: 'user' },
+          { id: 'trash', name: 'Trash', type: 'system' },
+        ]);
+      }
+      
+      const gmail = await getGmailClient(req);
       const labelsResponse = await gmail.users.labels.list({ userId: 'me' });
       const labels = labelsResponse.data.labels || [];
       

@@ -239,7 +239,7 @@ export default function GestureSorter() {
   if (!isGmailConnected) {
     return (
       <div className="w-screen h-screen bg-background flex items-center justify-center">
-        <GmailConnectButton onConnect={handleConnect} isConnecting={false} />
+        <GmailConnectButton />
         <div className="text-center">
           <h1 className="text-4xl font-bold text-foreground mb-4">
             GestureMail

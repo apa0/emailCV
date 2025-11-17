@@ -1,53 +1,93 @@
 import { google } from 'googleapis';
+import type { Request } from 'express';
+import crypto from 'crypto';
 
-let connectionSettings: any;
+// OAuth2 configuration
+const SCOPES = [
+  'https://www.googleapis.com/auth/gmail.readonly',
+  'https://www.googleapis.com/auth/gmail.modify'
+];
 
-async function getAccessToken() {
-  if (connectionSettings && connectionSettings.settings.expires_at && new Date(connectionSettings.settings.expires_at).getTime() > Date.now()) {
-    return connectionSettings.settings.access_token;
+function getOAuth2Client() {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const redirectUri = process.env.REPLIT_DEV_DOMAIN 
+    ? `https://${process.env.REPLIT_DEV_DOMAIN}/oauth2callback`
+    : 'http://localhost:5000/oauth2callback';
+
+  if (!clientId || !clientSecret) {
+    throw new Error('GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET environment variables must be set');
   }
-  
-  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
-  const xReplitToken = process.env.REPL_IDENTITY 
-    ? 'repl ' + process.env.REPL_IDENTITY 
-    : process.env.WEB_REPL_RENEWAL 
-    ? 'depl ' + process.env.WEB_REPL_RENEWAL 
-    : null;
 
-  if (!xReplitToken) {
-    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
-  }
-
-  connectionSettings = await fetch(
-    'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=google-mail',
-    {
-      headers: {
-        'Accept': 'application/json',
-        'X_REPLIT_TOKEN': xReplitToken
-      }
-    }
-  ).then(res => res.json()).then(data => data.items?.[0]);
-
-  const accessToken = connectionSettings?.settings?.access_token || connectionSettings.settings?.oauth?.credentials?.access_token;
-
-  if (!connectionSettings || !accessToken) {
-    throw new Error('Gmail not connected');
-  }
-  return accessToken;
+  return new google.auth.OAuth2(clientId, clientSecret, redirectUri);
 }
 
-// WARNING: Never cache this client.
-// Access tokens expire, so a new client must be created each time.
-// Always call this function again to get a fresh client.
-export async function getUncachableGmailClient() {
-  const accessToken = await getAccessToken();
-
-  const oauth2Client = new google.auth.OAuth2();
-  oauth2Client.setCredentials({
-    access_token: accessToken
+// Generate OAuth authorization URL with CSRF protection
+export function getAuthUrl(req: Request): string {
+  const oauth2Client = getOAuth2Client();
+  
+  // Generate cryptographically secure random state for CSRF protection
+  const state = crypto.randomBytes(32).toString('hex');
+  req.session.oauthState = state;
+  
+  return oauth2Client.generateAuthUrl({
+    access_type: 'offline',
+    scope: SCOPES,
+    prompt: 'consent', // Force consent screen to ensure refresh token
+    state, // CSRF protection
   });
+}
+
+// Exchange authorization code for tokens
+export async function getTokensFromCode(code: string) {
+  const oauth2Client = getOAuth2Client();
+  const { tokens } = await oauth2Client.getToken(code);
+  return tokens;
+}
+
+// Get Gmail client from session tokens
+export async function getGmailClient(req: Request) {
+  const tokens = req.session?.googleTokens;
+  
+  if (!tokens || !tokens.access_token) {
+    throw new Error('Not authenticated. Please authenticate first.');
+  }
+
+  const oauth2Client = getOAuth2Client();
+  oauth2Client.setCredentials(tokens);
+
+  // Check if token is expired and refresh if needed
+  if (tokens.expiry_date && tokens.expiry_date < Date.now()) {
+    try {
+      const { credentials } = await oauth2Client.refreshAccessToken();
+      // Store refreshed tokens in session
+      // IMPORTANT: Preserve existing refresh_token if Google doesn't return a new one
+      req.session.googleTokens = {
+        access_token: credentials.access_token || null,
+        refresh_token: credentials.refresh_token || tokens.refresh_token || null,
+        scope: credentials.scope,
+        token_type: credentials.token_type || undefined,
+        expiry_date: credentials.expiry_date || null,
+      };
+    } catch (error) {
+      console.error('Error refreshing token:', error);
+      throw new Error('Token refresh failed. Please re-authenticate.');
+    }
+  }
 
   return google.gmail({ version: 'v1', auth: oauth2Client });
+}
+
+// Check if user is authenticated
+export function isAuthenticated(req: Request): boolean {
+  return !!(req.session?.googleTokens?.access_token);
+}
+
+// Clear authentication
+export function clearAuth(req: Request): void {
+  if (req.session) {
+    req.session.googleTokens = null;
+  }
 }
 
 // Helper function to decode email body

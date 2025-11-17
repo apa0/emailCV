@@ -25,26 +25,47 @@ Sort your Gmail inbox using intuitive hand gestures! This application uses webca
 5. **Thumbs down** to undo the last action
 6. **Skip button** to manually move to next email
 
-## Gmail Connector Setup
+## Gmail OAuth Setup
 
-### Required Scopes
+This application uses **direct Google OAuth** (not Replit connectors) for Gmail API access.
 
-For full functionality, the Gmail connector needs these additional OAuth scopes:
+### Step 1: Create Google Cloud Project
 
-- `https://www.googleapis.com/auth/gmail.readonly` - Read inbox messages
-- `https://www.googleapis.com/auth/gmail.modify` - Modify labels and move messages
+1. Go to [Google Cloud Console](https://console.cloud.google.com/)
+2. Create a new project or select an existing one
+3. Enable the **Gmail API**
+4. Go to **APIs & Services** → **Credentials**
 
-### Current Limitation
+### Step 2: Create OAuth 2.0 Client ID
 
-The current Replit Gmail connector has limited scopes and cannot read inbox messages. The application automatically falls back to demonstration mode with mock data when these scopes are unavailable.
+1. Click **Create Credentials** → **OAuth client ID**
+2. Choose application type: **Web application**
+3. Add authorized redirect URI:
+   ```
+   https://YOUR_REPLIT_DOMAIN/oauth2callback
+   ```
+   For this Repl, the redirect URI is:
+   ```
+   https://9d3dd90b-7364-42d5-aa22-e65362678c48-00-weyysh8xqqo1.picard.replit.dev/oauth2callback
+   ```
+4. Copy your **Client ID** and **Client Secret**
 
-### Reauthorizing with Proper Scopes
+### Step 3: Configure Replit Secrets
 
-To use with your real Gmail inbox:
+1. In your Replit project, go to **Secrets** (lock icon in sidebar)
+2. Add these secrets:
+   - `GOOGLE_CLIENT_ID`: Your OAuth Client ID
+   - `GOOGLE_CLIENT_SECRET`: Your OAuth Client Secret
+   - `SESSION_SECRET`: Random string for session encryption
 
-1. Contact Replit support to request additional Gmail API scopes
-2. Reauthorize the Gmail connector with the updated permissions
-3. The application will automatically detect the permissions and use real data
+### Step 4: Connect Gmail
+
+1. Click the "Connect Gmail" button in the app
+2. Sign in with your Google account
+3. Grant permissions for Gmail access
+4. You'll be redirected back to the app
+
+The application will automatically store your OAuth tokens securely in the session and refresh them when needed.
 
 ## Technology Stack
 
