@@ -266,7 +266,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/gmail/label", async (req, res) => {
     try {
       const parsed = labelMessageSchema.parse(req.body);
-      const { messageId, action, corner } = parsed;
+      const { messageId, action, corner, emailSubject, emailSender, emailSnippet } = parsed;
       
       // Get current user ID
       const currentUserId = await getUserId(req);
@@ -320,6 +320,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           messageId,
           action,
           corner: actualCorner,
+          emailSubject,
+          emailSender,
+          emailSnippet,
         });
       } catch (statError) {
         console.error("Error recording statistics:", statError);
@@ -585,6 +588,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error fetching statistics summary:", error);
       res.status(500).json({ error: "Failed to fetch statistics summary", message: error.message });
+    }
+  });
+
+  // GET /api/statistics/emails/:action - Get emails sorted to a specific folder/action
+  app.get("/api/statistics/emails/:action", async (req, res) => {
+    try {
+      const userId = await getUserId(req);
+      const action = req.params.action;
+      
+      const stats = await storage.getSortingStatistics(userId);
+      const emailsForAction = stats.filter(stat => stat.action === action);
+      
+      res.json(emailsForAction);
+    } catch (error: any) {
+      console.error("Error fetching emails by action:", error);
+      res.status(500).json({ error: "Failed to fetch emails", message: error.message });
     }
   });
 

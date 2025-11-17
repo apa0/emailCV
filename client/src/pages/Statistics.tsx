@@ -2,15 +2,24 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, BarChart3, TrendingUp, Zap, Mail, RefreshCw } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ArrowLeft, BarChart3, TrendingUp, Zap, Mail, RefreshCw, FolderOpen } from "lucide-react";
 import { Link } from "wouter";
 import { type SortingStatistics } from "@shared/schema";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 export default function Statistics() {
+  const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
+  
   const { data: stats, isLoading, refetch } = useQuery<SortingStatistics[]>({
     queryKey: ["/api/stats"],
     refetchInterval: 2000, // Auto-refresh every 2 seconds
+  });
+
+  // Fetch emails for selected folder
+  const { data: folderEmails } = useQuery<SortingStatistics[]>({
+    queryKey: ["/api/statistics/emails", selectedFolder],
+    enabled: !!selectedFolder,
   });
 
   // Calculate statistics
@@ -177,9 +186,17 @@ export default function Statistics() {
                   .map(([action, count]) => {
                     const percentage = Math.round(((count as number) / analytics.totalSorted) * 100);
                     return (
-                      <div key={action} className="space-y-2">
+                      <div 
+                        key={action} 
+                        className="space-y-2 p-3 rounded-lg hover-elevate cursor-pointer transition-all"
+                        onClick={() => setSelectedFolder(action)}
+                        data-testid={`folder-${action}`}
+                      >
                         <div className="flex items-center justify-between text-sm">
-                          <span className="font-medium capitalize text-foreground">{action}</span>
+                          <div className="flex items-center gap-2">
+                            <FolderOpen className="w-4 h-4 text-primary" />
+                            <span className="font-medium capitalize text-foreground">{action}</span>
+                          </div>
                           <span className="text-muted-foreground">
                             {count} ({percentage}%)
                           </span>
@@ -240,6 +257,61 @@ export default function Statistics() {
             )}
           </CardContent>
         </Card>
+
+        {/* Folder Emails Dialog */}
+        <Dialog open={!!selectedFolder} onOpenChange={() => setSelectedFolder(null)}>
+          <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="capitalize flex items-center gap-2">
+                <FolderOpen className="w-5 h-5" />
+                {selectedFolder} Folder
+              </DialogTitle>
+              <DialogDescription>
+                Emails you've sorted into this folder
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="mt-4">
+              {!folderEmails || folderEmails.length === 0 ? (
+                <p className="text-muted-foreground text-center py-8">
+                  No emails in this folder yet
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {folderEmails.map((email, index) => (
+                    <div
+                      key={`${email.messageId}-${index}`}
+                      className="p-4 rounded-lg border border-border hover-elevate"
+                      data-testid={`email-${index}`}
+                    >
+                      <div className="flex items-start justify-between gap-4 mb-2">
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-medium text-foreground truncate">
+                            {email.emailSubject || "(No Subject)"}
+                          </h4>
+                          <p className="text-sm text-muted-foreground">
+                            From: {email.emailSender || "Unknown"}
+                          </p>
+                        </div>
+                        <Badge variant="secondary" className="shrink-0">
+                          {new Date(email.sortedAt).toLocaleDateString([], {
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </Badge>
+                      </div>
+                      {email.emailSnippet && (
+                        <p className="text-sm text-muted-foreground line-clamp-2">
+                          {email.emailSnippet}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

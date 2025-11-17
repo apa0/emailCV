@@ -77,8 +77,29 @@ export default function GestureSorter() {
 
   // Label message mutation
   const labelMutation = useMutation({
-    mutationFn: async ({ messageId, action, corner }: { messageId: string, action: string, corner?: string }) => {
-      return apiRequest("POST", "/api/gmail/label", { messageId, action, corner });
+    mutationFn: async ({ 
+      messageId, 
+      action, 
+      corner, 
+      emailSubject, 
+      emailSender, 
+      emailSnippet 
+    }: { 
+      messageId: string; 
+      action: string; 
+      corner?: string;
+      emailSubject?: string;
+      emailSender?: string;
+      emailSnippet?: string;
+    }) => {
+      return apiRequest("POST", "/api/gmail/label", { 
+        messageId, 
+        action, 
+        corner,
+        emailSubject,
+        emailSender,
+        emailSnippet
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/gmail/messages"] });
@@ -159,7 +180,14 @@ export default function GestureSorter() {
       setProcessedCount((prev) => prev + 1);
       
       labelMutation.mutate(
-        { messageId: currentMessage.id, action, corner },
+        { 
+          messageId: currentMessage.id, 
+          action, 
+          corner,
+          emailSubject: currentMessage.subject,
+          emailSender: currentMessage.sender,
+          emailSnippet: currentMessage.snippet
+        },
         {
           onSuccess: () => {
             // Immediate advance to next message in batch mode
@@ -172,7 +200,14 @@ export default function GestureSorter() {
       setAnimatingToCorner(corner);
 
       labelMutation.mutate(
-        { messageId: currentMessage.id, action, corner },
+        { 
+          messageId: currentMessage.id, 
+          action, 
+          corner,
+          emailSubject: currentMessage.subject,
+          emailSender: currentMessage.sender,
+          emailSnippet: currentMessage.snippet
+        },
         {
           onSuccess: () => {
             // Move to next message after animation completes

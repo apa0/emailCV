@@ -20,6 +20,9 @@ export const sortingStatistics = pgTable("sorting_statistics", {
   messageId: varchar("message_id", { length: 255 }).notNull(),
   action: varchar("action", { length: 50 }).notNull(),
   corner: varchar("corner", { length: 50 }).notNull(),
+  emailSubject: text("email_subject"),
+  emailSender: varchar("email_sender", { length: 255 }),
+  emailSnippet: text("email_snippet"),
   sortedAt: timestamp("sorted_at").defaultNow().notNull(),
 });
 
@@ -64,6 +67,9 @@ export const labelMessageSchema = z.object({
   messageId: z.string(),
   action: z.string().min(1),
   corner: z.string().optional(), // Corner zone for accurate statistics tracking
+  emailSubject: z.string().optional(),
+  emailSender: z.string().optional(),
+  emailSnippet: z.string().optional(),
 });
 
 export const undoActionSchema = z.object({
