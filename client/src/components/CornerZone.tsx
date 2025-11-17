@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Star, Reply, Trash2, Mail, LucideIcon } from "lucide-react";
 import { type CornerZone as CornerZoneType } from "@shared/schema";
+import notepadIcon from "@assets/write_yellow-1_1763363855401.png";
 
 interface CornerZoneProps {
   zone: CornerZoneType;
@@ -76,10 +77,14 @@ export function CornerZone({ zone, label, action, isActive, dwellProgress }: Cor
           }}
           data-testid={`zone-icon-${action}`}
         >
-          <Icon 
-            className="w-16 h-16"
-            style={{ color: isCompleted ? '#000080' : '#000000' }}
-            strokeWidth={2}
+          <img 
+            src={notepadIcon}
+            alt="Notepad"
+            style={{ 
+              width: '64px',
+              height: '64px',
+              imageRendering: 'pixelated'
+            }}
           />
         </div>
         
