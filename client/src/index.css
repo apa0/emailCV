@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=EB+Garamond:wght@300;400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -75,6 +75,7 @@
   /* Fonts - Retro Typography */
   --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: Georgia, serif;
+  --font-serif-condensed: 'EB Garamond', Georgia, serif;
   --font-mono: 'Courier New', Courier, monospace;
   
   /* Radius - Generous Organic Shapes */
@@ -358,5 +359,12 @@
   
   .btn-tactile:active {
     @apply scale-[0.98];
+  }
+  
+  /* Custom condensed light serif for email subjects - similar to Georgia Pro Condensed Light */
+  .font-condensed-light {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-weight: 300;
+    letter-spacing: -0.02em;
   }
 }

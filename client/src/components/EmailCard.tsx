@@ -83,8 +83,8 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
           </div>
         </div>
         
-        {/* Retro serif subject line */}
-        <h2 className="text-2xl font-serif font-bold text-foreground mb-5 line-clamp-2 leading-snug" data-testid="email-subject">
+        {/* Condensed light serif subject line */}
+        <h2 className="text-2xl font-condensed-light text-foreground mb-5 line-clamp-2 leading-snug" data-testid="email-subject">
           {message.subject}
         </h2>
         
