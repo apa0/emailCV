@@ -5,7 +5,7 @@ import { type CornerZone as CornerZoneType } from "@shared/schema";
 interface CornerZoneProps {
   zone: CornerZoneType;
   label: string;
-  action: "important" | "reply" | "unsubscribe" | "trash";
+  action: string;
   isActive: boolean;
   dwellProgress: number; // 0-100
 }
@@ -15,7 +15,12 @@ const iconMap: Record<string, LucideIcon> = {
   reply: Reply,
   unsubscribe: Mail,
   trash: Trash2,
+  // Default icon for unknown actions
 };
+
+function getIcon(action: string): LucideIcon {
+  return iconMap[action.toLowerCase()] || Star;
+}
 
 const zonePositionMap: Record<NonNullable<CornerZoneType>, string> = {
   "top-left": "top-8 left-8",
@@ -27,7 +32,7 @@ const zonePositionMap: Record<NonNullable<CornerZoneType>, string> = {
 export function CornerZone({ zone, label, action, isActive, dwellProgress }: CornerZoneProps) {
   if (!zone) return null;
   
-  const Icon = iconMap[action];
+  const Icon = getIcon(action);
   const positionClass = zonePositionMap[zone];
   const isCompleted = dwellProgress >= 100;
 

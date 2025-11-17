@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { ChevronRight } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { ChevronRight, ChevronDown, ChevronUp } from "lucide-react";
 import { type GmailMessage } from "@shared/schema";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface EmailCardProps {
   message: GmailMessage;
@@ -12,6 +14,8 @@ interface EmailCardProps {
 }
 
 export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+
   const getInitials = (name: string) => {
     const parts = name.split(" ");
     if (parts.length >= 2) {
@@ -79,11 +83,50 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
           {message.subject}
         </h2>
         
-        <p className="text-sm text-foreground/80 line-clamp-4 leading-relaxed" data-testid="email-snippet">
-          {message.snippet}
-        </p>
+        {!isExpanded ? (
+          <p className="text-sm text-foreground/80 line-clamp-4 leading-relaxed" data-testid="email-snippet">
+            {message.snippet}
+          </p>
+        ) : (
+          <ScrollArea className="h-[300px] pr-4">
+            <AnimatePresence>
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="text-sm text-foreground/80 leading-relaxed whitespace-pre-wrap"
+                data-testid="email-full-content"
+              >
+                {message.snippet}
+                {"\n\n"}
+                {/* In real implementation, this would show the full email body */}
+                <span className="text-muted-foreground italic">
+                  (Full email content would appear here when Gmail API has proper scopes)
+                </span>
+              </motion.div>
+            </AnimatePresence>
+          </ScrollArea>
+        )}
 
-        <div className="flex justify-center mt-8">
+        <div className="flex items-center justify-center gap-2 mt-6">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsExpanded(!isExpanded)}
+            data-testid="button-expand"
+          >
+            {isExpanded ? (
+              <>
+                <ChevronUp className="w-4 h-4 mr-1" />
+                Show less
+              </>
+            ) : (
+              <>
+                <ChevronDown className="w-4 h-4 mr-1" />
+                Show more
+              </>
+            )}
+          </Button>
           <Button
             variant="outline"
             size="icon"

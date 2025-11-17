@@ -1,4 +1,45 @@
 import { z } from "zod";
+import { pgTable, serial, varchar, text, timestamp, integer } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+
+// Database tables
+export const userPreferences = pgTable("user_preferences", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 255 }).notNull().default("default"),
+  cornerTopLeft: varchar("corner_top_left", { length: 255 }).notNull().default("important"),
+  cornerTopRight: varchar("corner_top_right", { length: 255 }).notNull().default("reply"),
+  cornerBottomLeft: varchar("corner_bottom_left", { length: 255 }).notNull().default("unsubscribe"),
+  cornerBottomRight: varchar("corner_bottom_right", { length: 255 }).notNull().default("trash"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const sortingStatistics = pgTable("sorting_statistics", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 255 }).notNull().default("default"),
+  messageId: varchar("message_id", { length: 255 }).notNull(),
+  action: varchar("action", { length: 50 }).notNull(),
+  corner: varchar("corner", { length: 50 }).notNull(),
+  sortedAt: timestamp("sorted_at").defaultNow().notNull(),
+});
+
+// Insert schemas
+export const insertUserPreferencesSchema = createInsertSchema(userPreferences).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSortingStatisticsSchema = createInsertSchema(sortingStatistics).omit({
+  id: true,
+  sortedAt: true,
+});
+
+// Types
+export type UserPreferences = typeof userPreferences.$inferSelect;
+export type InsertUserPreferences = z.infer<typeof insertUserPreferencesSchema>;
+export type SortingStatistics = typeof sortingStatistics.$inferSelect;
+export type InsertSortingStatistics = z.infer<typeof insertSortingStatisticsSchema>;
 
 // Gmail message data structures
 export interface GmailMessage {
@@ -14,14 +55,15 @@ export interface GmailMessage {
 
 export interface SortAction {
   messageId: string;
-  action: "important" | "reply" | "unsubscribe" | "trash";
+  action: string;
   previousLabelIds?: string[];
 }
 
 // API request/response schemas
 export const labelMessageSchema = z.object({
   messageId: z.string(),
-  action: z.enum(["important", "reply", "unsubscribe", "trash"]),
+  action: z.string().min(1),
+  corner: z.string().optional(), // Corner zone for accurate statistics tracking
 });
 
 export const undoActionSchema = z.object({

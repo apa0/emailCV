@@ -1,7 +1,14 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { getUncachableGmailClient, getHeader } from "./gmail";
-import { labelMessageSchema, undoActionSchema, type GmailMessage } from "@shared/schema";
+import { 
+  labelMessageSchema, 
+  undoActionSchema, 
+  insertUserPreferencesSchema,
+  insertSortingStatisticsSchema,
+  type GmailMessage 
+} from "@shared/schema";
+import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/gmail/status - Check Gmail connection status
@@ -186,7 +193,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/gmail/label", async (req, res) => {
     try {
       const parsed = labelMessageSchema.parse(req.body);
-      const { messageId, action } = parsed;
+      const { messageId, action, corner } = parsed;
+      
+      // Record statistics with the actual corner used
+      // Trust the corner provided by the client; only try to derive it if not provided
+      let actualCorner: string;
+      
+      if (corner) {
+        // Client provided corner - use it directly (most reliable)
+        actualCorner = corner;
+      } else {
+        // Corner not provided - try to derive from preferences or use defaults
+        try {
+          const preferences = await storage.getUserPreferences("default");
+          if (preferences) {
+            // Build reverse map from action to corner
+            const actionToCorner: Record<string, string> = {
+              [preferences.cornerTopLeft]: 'top-left',
+              [preferences.cornerTopRight]: 'top-right',
+              [preferences.cornerBottomLeft]: 'bottom-left',
+              [preferences.cornerBottomRight]: 'bottom-right',
+            };
+            actualCorner = actionToCorner[action] || 'unknown';
+          } else {
+            // Use default mappings if no preferences exist
+            const defaultActionToCorner: Record<string, string> = {
+              'important': 'top-left',
+              'reply': 'top-right',
+              'unsubscribe': 'bottom-left',
+              'trash': 'bottom-right',
+            };
+            actualCorner = defaultActionToCorner[action] || 'unknown';
+          }
+        } catch (prefError) {
+          console.error("Error fetching preferences for corner mapping:", prefError);
+          // Use default mappings as fallback
+          const defaultActionToCorner: Record<string, string> = {
+            'important': 'top-left',
+            'reply': 'top-right',
+            'unsubscribe': 'bottom-left',
+            'trash': 'bottom-right',
+          };
+          actualCorner = defaultActionToCorner[action] || 'unknown';
+        }
+      }
+      
+      try {
+        await storage.recordSortAction({
+          userId: "default",
+          messageId,
+          action,
+          corner: actualCorner,
+        });
+      } catch (statError) {
+        console.error("Error recording statistics:", statError);
+        // Continue even if statistics recording fails
+      }
       
       // For demonstration with mock data, just log the action
       console.log(`Labeling message ${messageId} with action: ${action}`);
@@ -338,6 +400,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
         error: "Failed to undo action", 
         message: error.message 
       });
+    }
+  });
+
+  // GET /api/preferences - Get user preferences
+  app.get("/api/preferences", async (req, res) => {
+    try {
+      const userId = "default"; // In future, get from auth session
+      const prefs = await storage.getUserPreferences(userId);
+      
+      // Return default preferences if none exist
+      if (!prefs) {
+        return res.json({
+          cornerTopLeft: "important",
+          cornerTopRight: "reply",
+          cornerBottomLeft: "unsubscribe",
+          cornerBottomRight: "trash",
+        });
+      }
+      
+      res.json(prefs);
+    } catch (error: any) {
+      console.error("Error fetching preferences:", error);
+      res.status(500).json({ error: "Failed to fetch preferences", message: error.message });
+    }
+  });
+
+  // POST /api/preferences - Update user preferences
+  app.post("/api/preferences", async (req, res) => {
+    try {
+      const userId = "default"; // In future, get from auth session
+      const parsed = insertUserPreferencesSchema.parse({ ...req.body, userId });
+      const prefs = await storage.updateUserPreferences(parsed);
+      res.json(prefs);
+    } catch (error: any) {
+      console.error("Error updating preferences:", error);
+      res.status(500).json({ error: "Failed to update preferences", message: error.message });
+    }
+  });
+
+  // POST /api/statistics - Record a sort action
+  app.post("/api/statistics", async (req, res) => {
+    try {
+      const userId = "default"; // In future, get from auth session
+      const parsed = insertSortingStatisticsSchema.parse({ ...req.body, userId });
+      const stat = await storage.recordSortAction(parsed);
+      res.json(stat);
+    } catch (error: any) {
+      console.error("Error recording statistics:", error);
+      res.status(500).json({ error: "Failed to record statistics", message: error.message });
+    }
+  });
+
+  // GET /api/statistics - Get sorting statistics
+  app.get("/api/statistics", async (req, res) => {
+    try {
+      const userId = "default"; // In future, get from auth session
+      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
+      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+      
+      const stats = await storage.getSortingStatistics(userId, startDate, endDate);
+      res.json(stats);
+    } catch (error: any) {
+      console.error("Error fetching statistics:", error);
+      res.status(500).json({ error: "Failed to fetch statistics", message: error.message });
+    }
+  });
+
+  // GET /api/statistics/summary - Get statistics summary
+  app.get("/api/statistics/summary", async (req, res) => {
+    try {
+      const userId = "default"; // In future, get from auth session
+      const summary = await storage.getStatisticsSummary(userId);
+      res.json(summary);
+    } catch (error: any) {
+      console.error("Error fetching statistics summary:", error);
+      res.status(500).json({ error: "Failed to fetch statistics summary", message: error.message });
+    }
+  });
+
+  // GET /api/gmail/labels - Fetch available Gmail labels
+  app.get("/api/gmail/labels", async (req, res) => {
+    try {
+      const gmail = await getUncachableGmailClient();
+      const labelsResponse = await gmail.users.labels.list({ userId: 'me' });
+      const labels = labelsResponse.data.labels || [];
+      
+      // Filter out system labels and return user-created + important system labels
+      const filteredLabels = labels.filter(label => {
+        const systemLabels = ['INBOX', 'SPAM', 'TRASH', 'UNREAD', 'STARRED', 'IMPORTANT', 'SENT', 'DRAFT', 'CATEGORY_PERSONAL', 'CATEGORY_SOCIAL', 'CATEGORY_PROMOTIONS', 'CATEGORY_UPDATES', 'CATEGORY_FORUMS'];
+        return label.type === 'user' || systemLabels.includes(label.id || '');
+      }).map(label => ({
+        id: label.id,
+        name: label.name,
+        type: label.type,
+      }));
+      
+      res.json(filteredLabels);
+    } catch (error: any) {
+      console.error("Error fetching Gmail labels:", error);
+      
+      // Return default labels if API fails
+      res.json([
+        { id: 'important', name: 'Important', type: 'system' },
+        { id: 'reply', name: 'Reply', type: 'user' },
+        { id: 'unsubscribe', name: 'Unsubscribe', type: 'user' },
+        { id: 'trash', name: 'Trash', type: 'system' },
+      ]);
     }
   });
 

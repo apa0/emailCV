@@ -7,12 +7,19 @@ import { CornerZone } from "@/components/CornerZone";
 import { HandCursor } from "@/components/HandCursor";
 import { GmailConnectButton } from "@/components/GmailConnectButton";
 import { WebcamFeed } from "@/components/WebcamFeed";
+import { SettingsDialog } from "@/components/SettingsDialog";
+import { KeyboardHelp } from "@/components/KeyboardHelp";
 import { useHandTracking } from "@/hooks/useHandTracking";
 import { useDwellDetection } from "@/hooks/useDwellDetection";
-import { type GmailMessage, type GmailMessagesResponse, type CornerZone as CornerZoneType } from "@shared/schema";
-import { Loader2 } from "lucide-react";
+import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { type GmailMessage, type GmailMessagesResponse, type UserPreferences, type CornerZone as CornerZoneType } from "@shared/schema";
+import { Loader2, Zap, BarChart3 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Link } from "wouter";
 
-const cornerActionMap: Record<NonNullable<CornerZoneType>, { action: "important" | "reply" | "unsubscribe" | "trash", label: string }> = {
+// Default corner action map
+const defaultCornerActionMap: Record<NonNullable<CornerZoneType>, { action: string, label: string }> = {
   "top-left": { action: "important", label: "Important" },
   "top-right": { action: "reply", label: "Reply" },
   "bottom-left": { action: "unsubscribe", label: "Unsubscribe" },
@@ -25,6 +32,10 @@ export default function GestureSorter() {
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
   const [animatingToCorner, setAnimatingToCorner] = useState<CornerZoneType>(null);
   const [lastSortedMessage, setLastSortedMessage] = useState<{ messageId: string, previousLabelIds: string[] } | null>(null);
+  const [showKeyboardHelp, setShowKeyboardHelp] = useState(false);
+  const [keyboardAction, setKeyboardAction] = useState<string | null>(null);
+  const [batchMode, setBatchMode] = useState(false);
+  const [processedCount, setProcessedCount] = useState(0);
 
   const { handPosition, gesture, activeCorner } = useHandTracking(videoElement);
 
@@ -45,6 +56,11 @@ export default function GestureSorter() {
   const messages = messagesResponse?.messages || (Array.isArray(messagesResponse) ? messagesResponse : []);
   const isDemoMode = messagesResponse?.isDemoMode ?? false;
 
+  // Fetch user preferences for corner categories
+  const { data: preferences } = useQuery<UserPreferences>({
+    queryKey: ["/api/preferences"],
+  });
+
   // Show demo mode notification
   useEffect(() => {
     if (isDemoMode && messagesResponse?.scopeError) {
@@ -62,8 +78,8 @@ export default function GestureSorter() {
 
   // Label message mutation
   const labelMutation = useMutation({
-    mutationFn: async ({ messageId, action }: { messageId: string, action: "important" | "reply" | "unsubscribe" | "trash" }) => {
-      return apiRequest("POST", "/api/gmail/label", { messageId, action });
+    mutationFn: async ({ messageId, action, corner }: { messageId: string, action: string, corner?: string }) => {
+      return apiRequest("POST", "/api/gmail/label", { messageId, action, corner });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/gmail/messages"] });
@@ -104,6 +120,18 @@ export default function GestureSorter() {
 
   const currentMessage = messages?.[currentMessageIndex];
 
+  // Build corner action map from preferences
+  const cornerActionMap = {
+    "top-left": { action: preferences?.cornerTopLeft || "important", label: capitalizeFirst(preferences?.cornerTopLeft || "Important") },
+    "top-right": { action: preferences?.cornerTopRight || "reply", label: capitalizeFirst(preferences?.cornerTopRight || "Reply") },
+    "bottom-left": { action: preferences?.cornerBottomLeft || "unsubscribe", label: capitalizeFirst(preferences?.cornerBottomLeft || "Unsubscribe") },
+    "bottom-right": { action: preferences?.cornerBottomRight || "trash", label: capitalizeFirst(preferences?.cornerBottomRight || "Trash") },
+  };
+
+  function capitalizeFirst(str: string): string {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
   const handleDwellComplete = useCallback((corner: NonNullable<CornerZoneType>) => {
     if (!currentMessage || labelMutation.isPending) return;
 
@@ -115,33 +143,79 @@ export default function GestureSorter() {
       previousLabelIds: currentMessage.labelIds,
     });
 
-    // Animate card to corner
-    setAnimatingToCorner(corner);
-
-    // Trigger API call immediately
-    labelMutation.mutate(
-      { messageId: currentMessage.id, action },
-      {
-        onSuccess: () => {
-          // Move to next message after animation completes
-          setTimeout(() => {
-            setAnimatingToCorner(null);
+    // In batch mode, skip animation for faster processing
+    if (batchMode) {
+      setProcessedCount((prev) => prev + 1);
+      
+      labelMutation.mutate(
+        { messageId: currentMessage.id, action, corner },
+        {
+          onSuccess: () => {
+            // Immediate advance to next message in batch mode
             setCurrentMessageIndex((prev) => prev + 1);
-          }, 700);
-        },
-        onError: () => {
-          // Reset animation on error
-          setAnimatingToCorner(null);
-        },
-      }
-    );
-  }, [currentMessage, labelMutation]);
+          },
+        }
+      );
+    } else {
+      // Normal mode: animate card to corner
+      setAnimatingToCorner(corner);
+
+      labelMutation.mutate(
+        { messageId: currentMessage.id, action, corner },
+        {
+          onSuccess: () => {
+            // Move to next message after animation completes
+            setTimeout(() => {
+              setAnimatingToCorner(null);
+              setCurrentMessageIndex((prev) => prev + 1);
+            }, 700);
+          },
+          onError: () => {
+            // Reset animation on error
+            setAnimatingToCorner(null);
+          },
+        }
+      );
+    }
+  }, [currentMessage, labelMutation, batchMode, cornerActionMap]);
 
   const dwellProgress = useDwellDetection(activeCorner, handleDwellComplete);
 
   const handleSkip = useCallback(() => {
     setCurrentMessageIndex((prev) => prev + 1);
   }, []);
+
+  const handleKeyboardSort = useCallback((corner: NonNullable<CornerZoneType>) => {
+    if (!currentMessage || labelMutation.isPending) return;
+    
+    // Visual feedback for keyboard action
+    setKeyboardAction(corner);
+    setTimeout(() => setKeyboardAction(null), 300);
+    
+    handleDwellComplete(corner);
+  }, [currentMessage, labelMutation.isPending, handleDwellComplete]);
+
+  const handleKeyboardUndo = useCallback(() => {
+    if (lastSortedMessage) {
+      undoMutation.mutate({
+        messageId: lastSortedMessage.messageId,
+        previousLabelIds: lastSortedMessage.previousLabelIds,
+      });
+      setLastSortedMessage(null);
+    }
+  }, [lastSortedMessage, undoMutation]);
+
+  // Keyboard shortcuts
+  useKeyboardShortcuts({
+    onCorner1: () => handleKeyboardSort("top-left"),
+    onCorner2: () => handleKeyboardSort("top-right"),
+    onCorner3: () => handleKeyboardSort("bottom-left"),
+    onCorner4: () => handleKeyboardSort("bottom-right"),
+    onUndo: handleKeyboardUndo,
+    onSkip: handleSkip,
+    onHelp: () => setShowKeyboardHelp(true),
+    enabled: isGmailConnected && !!currentMessage,
+  });
 
   const handleConnect = useCallback(() => {
     toast({
@@ -224,32 +298,61 @@ export default function GestureSorter() {
         </div>
       )}
 
+      {/* Top navigation buttons */}
+      <div className="fixed top-4 left-4 z-50">
+        <Link href="/statistics">
+          <Button variant="outline" size="sm" data-testid="button-statistics">
+            <BarChart3 className="w-4 h-4 mr-2" />
+            Statistics
+          </Button>
+        </Link>
+      </div>
+
+      {/* Batch mode toggle and progress */}
+      <div className="fixed top-4 right-4 z-50 flex items-center gap-3">
+        {batchMode && (
+          <Badge variant="secondary" className="px-3 py-1.5" data-testid="batch-progress">
+            <Zap className="w-3 h-3 mr-1.5" />
+            {processedCount} / {messages.length} sorted
+          </Badge>
+        )}
+        <Button
+          variant={batchMode ? "default" : "outline"}
+          size="sm"
+          onClick={() => setBatchMode(!batchMode)}
+          data-testid="button-batch-mode"
+        >
+          <Zap className="w-4 h-4 mr-2" />
+          {batchMode ? "Batch Mode ON" : "Batch Mode"}
+        </Button>
+      </div>
+
       {/* Corner zones */}
       <CornerZone
         zone="top-left"
-        label="Important"
-        action="important"
+        label={cornerActionMap["top-left"].label}
+        action={cornerActionMap["top-left"].action}
         isActive={activeCorner === "top-left"}
         dwellProgress={activeCorner === "top-left" ? dwellProgress : 0}
       />
       <CornerZone
         zone="top-right"
-        label="Reply"
-        action="reply"
+        label={cornerActionMap["top-right"].label}
+        action={cornerActionMap["top-right"].action}
         isActive={activeCorner === "top-right"}
         dwellProgress={activeCorner === "top-right" ? dwellProgress : 0}
       />
       <CornerZone
         zone="bottom-left"
-        label="Unsubscribe"
-        action="unsubscribe"
+        label={cornerActionMap["bottom-left"].label}
+        action={cornerActionMap["bottom-left"].action}
         isActive={activeCorner === "bottom-left"}
         dwellProgress={activeCorner === "bottom-left" ? dwellProgress : 0}
       />
       <CornerZone
         zone="bottom-right"
-        label="Trash"
-        action="trash"
+        label={cornerActionMap["bottom-right"].label}
+        action={cornerActionMap["bottom-right"].action}
         isActive={activeCorner === "bottom-right"}
         dwellProgress={activeCorner === "bottom-right" ? dwellProgress : 0}
       />
@@ -270,6 +373,28 @@ export default function GestureSorter() {
 
       {/* Webcam feed */}
       <WebcamFeed onVideoReady={setVideoElement} />
+
+      {/* Settings dialog */}
+      <SettingsDialog />
+
+      {/* Keyboard help dialog */}
+      <KeyboardHelp
+        open={showKeyboardHelp}
+        onOpenChange={setShowKeyboardHelp}
+        cornerLabels={{
+          topLeft: cornerActionMap["top-left"].label,
+          topRight: cornerActionMap["top-right"].label,
+          bottomLeft: cornerActionMap["bottom-left"].label,
+          bottomRight: cornerActionMap["bottom-right"].label,
+        }}
+      />
+
+      {/* Keyboard action indicator */}
+      {keyboardAction && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-primary text-primary-foreground px-4 py-2 rounded-lg shadow-lg animate-in fade-in slide-in-from-bottom-2" data-testid="keyboard-indicator">
+          <span className="text-sm font-medium">Keyboard shortcut used</span>
+        </div>
+      )}
     </div>
   );
 }
