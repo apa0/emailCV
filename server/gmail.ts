@@ -11,9 +11,27 @@ const SCOPES = [
 function getOAuth2Client() {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const redirectUri = process.env.REPLIT_DEV_DOMAIN 
-    ? `https://${process.env.REPLIT_DEV_DOMAIN}/oauth2callback`
-    : 'http://localhost:5000/oauth2callback';
+  
+  // Determine redirect URI based on environment
+  let redirectUri: string;
+  
+  if (process.env.REPLIT_DEPLOYMENT === '1') {
+    // Production deployment - use REPLIT_DOMAINS
+    const domains = process.env.REPLIT_DOMAINS;
+    if (domains) {
+      // Use the first domain from the comma-separated list
+      const primaryDomain = domains.split(',')[0].trim();
+      redirectUri = `https://${primaryDomain}/oauth2callback`;
+    } else {
+      throw new Error('REPLIT_DOMAINS not set in production deployment');
+    }
+  } else if (process.env.REPLIT_DEV_DOMAIN) {
+    // Development workspace
+    redirectUri = `https://${process.env.REPLIT_DEV_DOMAIN}/oauth2callback`;
+  } else {
+    // Local development
+    redirectUri = 'http://localhost:5000/oauth2callback';
+  }
 
   if (!clientId || !clientSecret) {
     throw new Error('GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET environment variables must be set');
