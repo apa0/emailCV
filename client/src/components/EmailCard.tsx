@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { type GmailMessage } from "@shared/schema";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 interface EmailCardProps {
   message: GmailMessage;
@@ -9,7 +8,6 @@ interface EmailCardProps {
 }
 
 export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
 
   const getInitials = (name: string) => {
     const parts = name.split(" ");
@@ -123,39 +121,14 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
             </div>
 
             {/* Email Body */}
-            {!isExpanded ? (
-              <p style={{ 
-                fontSize: '14px', 
-                lineHeight: '1.6', 
-                margin: 0,
-                overflow: 'hidden',
-                display: '-webkit-box',
-                WebkitLineClamp: 6,
-                WebkitBoxOrient: 'vertical'
-              }} data-testid="email-snippet">
-                {message.snippet}
-              </p>
-            ) : (
-              <AnimatePresence>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  style={{ 
-                    fontSize: '14px', 
-                    lineHeight: '1.6',
-                    whiteSpace: 'pre-wrap'
-                  }}
-                  data-testid="email-full-content"
-                >
-                  {message.snippet}
-                  {"\n\n"}
-                  <span style={{ color: '#666', fontStyle: 'italic' }}>
-                    (Full email content would appear here when Gmail API has proper scopes)
-                  </span>
-                </motion.div>
-              </AnimatePresence>
-            )}
+            <p style={{ 
+              fontSize: '14px', 
+              lineHeight: '1.6', 
+              margin: 0,
+              whiteSpace: 'pre-wrap'
+            }} data-testid="email-snippet">
+              {message.snippet}
+            </p>
           </div>
 
           {/* Status Bar / Action Buttons */}
@@ -167,12 +140,6 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
             justifyContent: 'center',
             alignItems: 'center'
           }}>
-            <button 
-              onClick={() => setIsExpanded(!isExpanded)}
-              data-testid="button-expand"
-            >
-              {isExpanded ? '▲ Show less' : '▼ Show more'}
-            </button>
             <button 
               onClick={onSkip}
               data-testid="button-skip"
