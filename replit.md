@@ -17,6 +17,11 @@ All six production features are fully implemented and tested:
 
 ## Recent Changes (November 17, 2024)
 
+**Critical Fixes:**
+- **Per-User Statistics & Preferences**: Fixed major bug where all users shared the same statistics. Now each Gmail account has separate stats and preferences using their email address as user ID
+- **Real Gmail Integration**: Enabled actual Gmail API calls (were previously commented out). Emails are now actually moved to labels/folders in Gmail
+- **Live Statistics**: Added auto-refresh (every 2 seconds) to Statistics page with "Live Updates" indicator
+
 **UI/UX Improvements:**
 - **Full-screen Camera Background**: Webcam feed now covers entire viewport as immersive background
 - **Mirrored Motion Tracking**: Hand movements mirror naturally (like looking in a mirror) for intuitive interaction

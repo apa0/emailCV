@@ -6,7 +6,8 @@ import {
   getGmailClient, 
   isAuthenticated,
   clearAuth,
-  getHeader 
+  getHeader,
+  getUserId
 } from "./gmail";
 import { 
   labelMessageSchema, 
@@ -267,6 +268,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const parsed = labelMessageSchema.parse(req.body);
       const { messageId, action, corner } = parsed;
       
+      // Get current user ID
+      const currentUserId = await getUserId(req);
+      
       // Record statistics with the actual corner used
       // Trust the corner provided by the client; only try to derive it if not provided
       let actualCorner: string;
@@ -277,7 +281,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         // Corner not provided - try to derive from preferences or use defaults
         try {
-          const preferences = await storage.getUserPreferences("default");
+          const preferences = await storage.getUserPreferences(currentUserId);
           if (preferences) {
             // Build reverse map from action to corner
             const actionToCorner: Record<string, string> = {
@@ -312,7 +316,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       try {
         await storage.recordSortAction({
-          userId: "default",
+          userId: currentUserId,
           messageId,
           action,
           corner: actualCorner,
@@ -496,7 +500,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/preferences - Get user preferences
   app.get("/api/preferences", async (req, res) => {
     try {
-      const userId = "default"; // In future, get from auth session
+      const userId = await getUserId(req);
       const prefs = await storage.getUserPreferences(userId);
       
       // Return default preferences if none exist
@@ -519,7 +523,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/preferences - Update user preferences
   app.post("/api/preferences", async (req, res) => {
     try {
-      const userId = "default"; // In future, get from auth session
+      const userId = await getUserId(req);
       const parsed = insertUserPreferencesSchema.parse({ ...req.body, userId });
       const prefs = await storage.updateUserPreferences(parsed);
       res.json(prefs);
@@ -532,7 +536,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/statistics - Record a sort action
   app.post("/api/statistics", async (req, res) => {
     try {
-      const userId = "default"; // In future, get from auth session
+      const userId = await getUserId(req);
       const parsed = insertSortingStatisticsSchema.parse({ ...req.body, userId });
       const stat = await storage.recordSortAction(parsed);
       res.json(stat);
@@ -545,7 +549,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/stats - Get sorting statistics (alias for /api/statistics)
   app.get("/api/stats", async (req, res) => {
     try {
-      const userId = "default"; // In future, get from auth session
+      const userId = await getUserId(req);
       const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
       const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
       
@@ -560,7 +564,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/statistics - Get sorting statistics
   app.get("/api/statistics", async (req, res) => {
     try {
-      const userId = "default"; // In future, get from auth session
+      const userId = await getUserId(req);
       const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
       const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
       
@@ -575,7 +579,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/statistics/summary - Get statistics summary
   app.get("/api/statistics/summary", async (req, res) => {
     try {
-      const userId = "default"; // In future, get from auth session
+      const userId = await getUserId(req);
       const summary = await storage.getStatisticsSummary(userId);
       res.json(summary);
     } catch (error: any) {

@@ -83,6 +83,22 @@ export function isAuthenticated(req: Request): boolean {
   return !!(req.session?.googleTokens?.access_token);
 }
 
+// Get user ID from session (returns email or "anonymous" for demo mode)
+export async function getUserId(req: Request): Promise<string> {
+  if (!isAuthenticated(req)) {
+    return "anonymous";
+  }
+
+  try {
+    const gmail = await getGmailClient(req);
+    const profile = await gmail.users.getProfile({ userId: 'me' });
+    return profile.data.emailAddress || "anonymous";
+  } catch (error) {
+    console.error("Error fetching user profile:", error);
+    return "anonymous";
+  }
+}
+
 // Clear authentication
 export function clearAuth(req: Request): void {
   if (req.session) {
