@@ -1,9 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, BarChart3, TrendingUp, Zap, Mail, RefreshCw, FolderOpen } from "lucide-react";
 import { Link } from "wouter";
 import { type SortingStatistics } from "@shared/schema";
 import { useMemo, useState } from "react";
@@ -13,16 +9,14 @@ export default function Statistics() {
   
   const { data: stats, isLoading, refetch } = useQuery<SortingStatistics[]>({
     queryKey: ["/api/stats"],
-    refetchInterval: 2000, // Auto-refresh every 2 seconds
+    refetchInterval: 2000,
   });
 
-  // Fetch emails for selected folder
   const { data: folderEmails } = useQuery<SortingStatistics[]>({
     queryKey: ["/api/statistics/emails", selectedFolder],
     enabled: !!selectedFolder,
   });
 
-  // Calculate statistics
   const analytics = useMemo(() => {
     if (!stats || stats.length === 0) {
       return {
@@ -36,23 +30,19 @@ export default function Statistics() {
 
     const totalSorted = stats.length;
     
-    // Count by action
     const byAction = stats.reduce((acc, stat) => {
       acc[stat.action] = (acc[stat.action] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);
 
-    // Find most used action
     const mostUsedAction = Object.entries(byAction).reduce((max, [action, count]) => 
       (count as number) > (byAction[max] || 0) ? action : max, Object.keys(byAction)[0] || "N/A"
     );
 
-    // Count last 7 days
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
     const last7Days = stats.filter(s => new Date(s.sortedAt) > sevenDaysAgo).length;
 
-    // Calculate average per day (using all-time data)
     const oldestDate = stats.length > 0 
       ? new Date(Math.min(...stats.map(s => new Date(s.sortedAt).getTime())))
       : new Date();
@@ -70,126 +60,96 @@ export default function Statistics() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-xl font-serif text-muted-foreground">Loading statistics...</p>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <p style={{ fontSize: '18px' }}>Loading statistics...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="max-w-6xl mx-auto">
-        {/* Retro Header */}
-        <div className="mb-10 flex items-center justify-between">
+    <div style={{ minHeight: '100vh', padding: '32px' }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+        {/* Header */}
+        <div style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <div className="flex items-center gap-4 mb-3">
-              <h1 className="text-5xl font-serif font-bold text-foreground">Sorting Statistics</h1>
-              <Badge variant="secondary" className="animate-pulse rounded-full px-4 py-1.5">
-                Live Updates
-              </Badge>
-            </div>
-            <p className="text-lg text-muted-foreground">Track your email sorting productivity and patterns (refreshes every 2 seconds)</p>
+            <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '8px' }}>Sorting Statistics</h1>
+            <p style={{ fontSize: '14px', color: '#666' }}>Track your email sorting productivity</p>
           </div>
-          <div className="flex gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => refetch()}
-              className="rounded-full px-6 btn-tactile"
-              data-testid="button-refresh"
-            >
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Refresh
-            </Button>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button onClick={() => refetch()} data-testid="button-refresh">Refresh</button>
             <Link href="/">
-              <Button variant="outline" size="sm" className="rounded-full px-6 btn-tactile" data-testid="button-back">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Sorter
-              </Button>
+              <button data-testid="button-back">Back to Sorter</button>
             </Link>
           </div>
         </div>
 
-        {/* Retro Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-          <Card className="border-[3px] rounded-3xl shadow-xl hover-elevate transition-all">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Total Sorted</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                  <Mail className="w-6 h-6 text-primary" />
-                </div>
-                <p className="text-4xl font-serif font-bold text-foreground" data-testid="stat-total">
-                  {analytics.totalSorted}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Summary Stats Windows */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+          {/* Total Sorted */}
+          <div className="window">
+            <div className="title-bar">
+              <div className="title-bar-text">Total Sorted</div>
+            </div>
+            <div className="window-body" style={{ padding: '16px', textAlign: 'center' }}>
+              <p style={{ fontSize: '48px', fontWeight: 'bold', margin: '0', color: '#000080' }} data-testid="stat-total">
+                {analytics.totalSorted}
+              </p>
+              <p style={{ fontSize: '12px', color: '#666', marginTop: '8px' }}>Emails processed</p>
+            </div>
+          </div>
 
-          <Card className="border-[3px] rounded-3xl shadow-xl hover-elevate transition-all">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Last 7 Days</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                  <TrendingUp className="w-6 h-6 text-primary" />
-                </div>
-                <p className="text-4xl font-serif font-bold text-foreground" data-testid="stat-last7days">
-                  {analytics.last7Days}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          {/* Last 7 Days */}
+          <div className="window">
+            <div className="title-bar">
+              <div className="title-bar-text">Last 7 Days</div>
+            </div>
+            <div className="window-body" style={{ padding: '16px', textAlign: 'center' }}>
+              <p style={{ fontSize: '48px', fontWeight: 'bold', margin: '0', color: '#000080' }} data-testid="stat-last7days">
+                {analytics.last7Days}
+              </p>
+              <p style={{ fontSize: '12px', color: '#666', marginTop: '8px' }}>Recent activity</p>
+            </div>
+          </div>
 
-          <Card className="border-[3px] rounded-3xl shadow-xl hover-elevate transition-all">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Avg Per Day</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                  <Zap className="w-6 h-6 text-primary" />
-                </div>
-                <p className="text-4xl font-serif font-bold text-foreground" data-testid="stat-avgperday">
-                  {analytics.avgPerDay}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          {/* Avg Per Day */}
+          <div className="window">
+            <div className="title-bar">
+              <div className="title-bar-text">Avg Per Day</div>
+            </div>
+            <div className="window-body" style={{ padding: '16px', textAlign: 'center' }}>
+              <p style={{ fontSize: '48px', fontWeight: 'bold', margin: '0', color: '#000080' }} data-testid="stat-avgperday">
+                {analytics.avgPerDay}
+              </p>
+              <p style={{ fontSize: '12px', color: '#666', marginTop: '8px' }}>Daily average</p>
+            </div>
+          </div>
 
-          <Card className="border-[3px] rounded-3xl shadow-xl hover-elevate transition-all">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Most Used</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                  <BarChart3 className="w-6 h-6 text-primary" />
-                </div>
-                <p className="text-3xl font-serif font-bold text-foreground capitalize" data-testid="stat-mostused">
-                  {analytics.mostUsedAction}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          {/* Most Used */}
+          <div className="window">
+            <div className="title-bar">
+              <div className="title-bar-text">Most Used</div>
+            </div>
+            <div className="window-body" style={{ padding: '16px', textAlign: 'center' }}>
+              <p style={{ fontSize: '32px', fontWeight: 'bold', margin: '0', color: '#000080', textTransform: 'capitalize' }} data-testid="stat-mostused">
+                {analytics.mostUsedAction}
+              </p>
+              <p style={{ fontSize: '12px', color: '#666', marginTop: '8px' }}>Top action</p>
+            </div>
+          </div>
         </div>
 
-        {/* Retro Actions Breakdown */}
-        <Card className="border-[3px] rounded-3xl shadow-xl">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-2xl font-serif font-bold">Sorting Breakdown</CardTitle>
-            <CardDescription className="text-base">Distribution of emails across different categories</CardDescription>
-          </CardHeader>
-          <CardContent>
+        {/* Sorting Breakdown */}
+        <div className="window" style={{ marginBottom: '24px' }}>
+          <div className="title-bar">
+            <div className="title-bar-text">Sorting Breakdown</div>
+          </div>
+          <div className="window-body" style={{ padding: '16px' }}>
             {Object.keys(analytics.byAction).length === 0 ? (
-              <p className="text-muted-foreground text-center py-12 text-lg font-serif">
+              <p style={{ textAlign: 'center', padding: '32px', color: '#666' }}>
                 No sorting data available yet. Start sorting emails to see statistics!
               </p>
             ) : (
-              <div className="space-y-5">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {Object.entries(analytics.byAction)
                   .sort(([, a], [, b]) => (b as number) - (a as number))
                   .map(([action, count]) => {
@@ -197,26 +157,22 @@ export default function Statistics() {
                     return (
                       <div 
                         key={action} 
-                        className="space-y-3 p-5 rounded-2xl hover-elevate cursor-pointer transition-all border-2 border-transparent hover:border-primary/30"
+                        style={{ cursor: 'pointer', padding: '12px', background: 'white', border: '2px solid #808080' }}
                         onClick={() => setSelectedFolder(action)}
                         data-testid={`folder-${action}`}
                       >
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                              <FolderOpen className="w-5 h-5 text-primary" />
-                            </div>
-                            <span className="font-serif font-bold text-lg capitalize text-foreground">{action}</span>
-                          </div>
-                          <span className="text-muted-foreground font-medium text-base">
-                            {count} ({percentage}%)
-                          </span>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                          <span style={{ fontWeight: 'bold', textTransform: 'capitalize' }}>{action}</span>
+                          <span style={{ color: '#666' }}>{count} ({percentage}%)</span>
                         </div>
-                        {/* Retro rounded progress bar */}
-                        <div className="w-full bg-muted/50 rounded-full h-4 overflow-hidden border-2 border-muted">
+                        <div style={{ width: '100%', height: '20px', background: '#DFDFDF', border: '1px inset #808080' }}>
                           <div
-                            className="bg-primary h-full rounded-full transition-all duration-500 ease-out"
-                            style={{ width: `${percentage}%` }}
+                            style={{ 
+                              width: `${percentage}%`, 
+                              height: '100%', 
+                              background: '#000080',
+                              transition: 'width 0.3s ease'
+                            }}
                             data-testid={`bar-${action}`}
                           />
                         </div>
@@ -225,97 +181,97 @@ export default function Statistics() {
                   })}
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        {/* Retro Recent Activity */}
-        <Card className="mt-8 border-[3px] rounded-3xl shadow-xl">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-2xl font-serif font-bold">Recent Activity</CardTitle>
-            <CardDescription className="text-base">Your latest sorting actions</CardDescription>
-          </CardHeader>
-          <CardContent>
+        {/* Recent Activity */}
+        <div className="window">
+          <div className="title-bar">
+            <div className="title-bar-text">Recent Activity</div>
+          </div>
+          <div className="window-body" style={{ padding: '16px' }}>
             {!stats || stats.length === 0 ? (
-              <p className="text-muted-foreground text-center py-12 text-lg font-serif">
+              <p style={{ textAlign: 'center', padding: '32px', color: '#666' }}>
                 No activity yet. Sort some emails to see your history!
               </p>
             ) : (
-              <div className="space-y-2">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {stats
                   .slice(0, 10)
                   .map((stat, index) => (
                     <div
                       key={`${stat.messageId}-${index}`}
-                      className="flex items-center justify-between py-4 px-4 rounded-xl hover-elevate border border-transparent hover:border-border/50 transition-all"
+                      style={{ 
+                        display: 'flex', 
+                        justifyContent: 'space-between', 
+                        padding: '12px',
+                        background: 'white',
+                        border: '1px solid #808080'
+                      }}
                       data-testid={`activity-${index}`}
                     >
-                      <div className="flex-1">
-                        <p className="text-base font-semibold capitalize text-foreground">{stat.action}</p>
-                        <p className="text-sm text-muted-foreground font-medium">
+                      <div>
+                        <p style={{ fontWeight: 'bold', textTransform: 'capitalize', margin: '0 0 4px 0' }}>{stat.action}</p>
+                        <p style={{ fontSize: '12px', color: '#666', margin: 0 }}>
                           Message ID: {stat.messageId.slice(0, 12)}...
                         </p>
                       </div>
-                      <Badge variant="secondary" className="rounded-full px-4 py-1.5">
+                      <span style={{ fontSize: '12px', color: '#666', whiteSpace: 'nowrap' }}>
                         {new Date(stat.sortedAt).toLocaleDateString([], {
                           month: 'short',
                           day: 'numeric',
                           hour: '2-digit',
                           minute: '2-digit',
                         })}
-                      </Badge>
+                      </span>
                     </div>
                   ))}
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        {/* Retro Folder Emails Dialog */}
+        {/* Folder Emails Dialog */}
         <Dialog open={!!selectedFolder} onOpenChange={() => setSelectedFolder(null)}>
-          <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto rounded-3xl border-[3px]">
+          <DialogContent style={{ maxWidth: '800px', maxHeight: '85vh', overflow: 'auto' }}>
             <DialogHeader>
-              <DialogTitle className="capitalize flex items-center gap-3 text-3xl font-serif font-bold">
-                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                  <FolderOpen className="w-6 h-6 text-primary" />
-                </div>
+              <DialogTitle style={{ textTransform: 'capitalize', fontSize: '20px', fontWeight: 'bold' }}>
                 {selectedFolder} Folder
               </DialogTitle>
-              <DialogDescription className="text-base mt-2">
+              <DialogDescription>
                 Emails you've sorted into this folder
               </DialogDescription>
             </DialogHeader>
             
-            <div className="mt-6">
+            <div style={{ marginTop: '24px' }}>
               {!folderEmails || folderEmails.length === 0 ? (
-                <p className="text-muted-foreground text-center py-12 text-lg font-serif">
+                <p style={{ textAlign: 'center', padding: '32px', color: '#666' }}>
                   No emails in this folder yet
                 </p>
               ) : (
-                <div className="space-y-4">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {folderEmails.map((email, index) => (
                     <div
                       key={`${email.messageId}-${index}`}
-                      className="p-6 rounded-2xl border-2 border-border hover-elevate transition-all"
+                      style={{ padding: '16px', border: '2px solid #808080', background: 'white' }}
                       data-testid={`email-${index}`}
                     >
-                      <div className="flex items-start justify-between gap-4 mb-3">
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-serif font-bold text-xl text-foreground mb-1">
-                            {email.emailSubject || "(No Subject)"}
-                          </h4>
-                          <p className="text-base text-muted-foreground">
-                            From: {email.emailSender || "Unknown"}
-                          </p>
-                        </div>
-                        <Badge variant="secondary" className="shrink-0 rounded-full px-4 py-2">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                        <h4 style={{ fontWeight: 'bold', margin: 0 }}>
+                          {email.emailSubject || "(No Subject)"}
+                        </h4>
+                        <span style={{ fontSize: '12px', color: '#666', whiteSpace: 'nowrap', marginLeft: '16px' }}>
                           {new Date(email.sortedAt).toLocaleDateString([], {
                             month: 'short',
                             day: 'numeric',
                           })}
-                        </Badge>
+                        </span>
                       </div>
+                      <p style={{ fontSize: '12px', color: '#666', margin: '0 0 8px 0' }}>
+                        From: {email.emailSender || "Unknown"}
+                      </p>
                       {email.emailSnippet && (
-                        <p className="text-base text-foreground/80 line-clamp-2 leading-relaxed">
+                        <p style={{ fontSize: '14px', margin: 0, color: '#333' }}>
                           {email.emailSnippet}
                         </p>
                       )}

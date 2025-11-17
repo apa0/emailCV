@@ -82,24 +82,6 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
             <li role="tab">Help</li>
           </menu>
 
-          {/* Toolbar */}
-          <div style={{ padding: '4px', borderBottom: '1px solid #808080', display: 'flex', gap: '4px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <button style={{ minWidth: 'auto' }}>Back</button>
-            <button style={{ minWidth: 'auto' }}>Forward</button>
-            <button style={{ minWidth: 'auto' }}>Stop</button>
-            <button style={{ minWidth: 'auto' }}>Refresh</button>
-            <button style={{ minWidth: 'auto' }}>Home</button>
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '4px', minWidth: '200px' }}>
-              <span style={{ fontSize: '12px' }}>Address:</span>
-              <input 
-                type="text" 
-                value={`mailto:${message.sender}`} 
-                readOnly 
-                style={{ flex: 1, minWidth: '100px' }}
-              />
-            </div>
-          </div>
-
           {/* Email Content Area */}
           <div style={{ padding: '16px', minHeight: '300px', maxHeight: '400px', overflow: 'auto', background: 'white' }}>
             {/* Email Header */}

@@ -14,8 +14,6 @@ import { useHandTracking } from "@/hooks/useHandTracking";
 import { useDwellDetection } from "@/hooks/useDwellDetection";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { type GmailMessage, type GmailMessagesResponse, type UserPreferences, type CornerZone as CornerZoneType } from "@shared/schema";
-import { Loader2, BarChart3 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 
 // Default corner action map
@@ -264,22 +262,21 @@ export default function GestureSorter() {
 
   return (
     <div className="w-screen h-screen overflow-hidden relative" data-testid="gesture-sorter">
-      {/* Retro Demo mode banner */}
+      {/* Demo mode banner */}
       {isDemoMode && (
-        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-primary/15 border-2 border-primary/40 rounded-full px-6 py-3 shadow-xl backdrop-blur-sm" data-testid="demo-mode-banner">
-          <p className="text-sm text-foreground font-medium">
+        <div style={{ position: 'fixed', top: '24px', left: '50%', transform: 'translateX(-50%)', zIndex: 50, background: '#FFFF00', border: '2px solid #000080', padding: '8px 16px' }} data-testid="demo-mode-banner">
+          <p style={{ fontSize: '12px', fontWeight: 'bold', margin: 0 }}>
             Demo Mode: Using mock data (Gmail connector needs additional scopes)
           </p>
         </div>
       )}
 
-      {/* Retro top navigation buttons */}
-      <div className="fixed top-6 left-6 z-50 flex gap-3">
+      {/* Top navigation buttons */}
+      <div style={{ position: 'fixed', top: '24px', left: '24px', zIndex: 50, display: 'flex', gap: '8px' }}>
         <Link href="/statistics">
-          <Button variant="outline" size="sm" className="rounded-full px-6 btn-tactile" data-testid="button-statistics">
-            <BarChart3 className="w-4 h-4 mr-2" />
+          <button data-testid="button-statistics">
             Statistics
-          </Button>
+          </button>
         </Link>
         {!isGmailConnected && (
           <GmailConnectButton />
@@ -355,47 +352,60 @@ export default function GestureSorter() {
         }}
       />
 
-      {/* Retro keyboard action indicator */}
+      {/* Keyboard action indicator */}
       {keyboardAction && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-primary text-primary-foreground px-6 py-3 rounded-full shadow-2xl animate-in fade-in slide-in-from-bottom-2 border-2 border-primary-foreground/20" data-testid="keyboard-indicator">
-          <span className="text-sm font-semibold">Keyboard shortcut used</span>
+        <div style={{ position: 'fixed', bottom: '32px', left: '50%', transform: 'translateX(-50%)', zIndex: 50, background: '#000080', color: 'white', padding: '8px 16px', border: '2px outset #DFDFDF' }} data-testid="keyboard-indicator">
+          <span style={{ fontSize: '12px', fontWeight: 'bold' }}>Keyboard shortcut used</span>
         </div>
       )}
 
-      {/* Retro loading overlay */}
+      {/* Loading overlay */}
       {showLoading && (
-        <div className="fixed inset-0 z-50 bg-background/90 backdrop-blur-md flex items-center justify-center">
-          <div className="text-center">
-            <Loader2 className="w-16 h-16 animate-spin text-primary mx-auto mb-6" strokeWidth={2.5} />
-            <p className="text-xl font-serif font-bold text-foreground">Loading your inbox...</p>
-            <p className="text-sm text-muted-foreground mt-2">Just a moment</p>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0, 128, 128, 0.9)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="window" style={{ minWidth: '400px' }}>
+            <div className="title-bar">
+              <div className="title-bar-text">Loading</div>
+            </div>
+            <div className="window-body" style={{ padding: '32px', textAlign: 'center' }}>
+              <p style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '8px' }}>Loading your inbox...</p>
+              <p style={{ fontSize: '12px', color: '#666' }}>Just a moment</p>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Retro empty state overlay */}
+      {/* Empty state overlay */}
       {showEmptyState && (
-        <div className="fixed inset-0 z-50 bg-background/90 backdrop-blur-md flex items-center justify-center">
-          <div className="text-center max-w-md px-8">
-            <p className="text-4xl font-serif font-bold text-foreground mb-3">No messages found</p>
-            <p className="text-lg text-muted-foreground">Your inbox is empty or all messages are sorted!</p>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0, 128, 128, 0.9)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="window" style={{ minWidth: '400px' }}>
+            <div className="title-bar">
+              <div className="title-bar-text">Inbox Empty</div>
+            </div>
+            <div className="window-body" style={{ padding: '32px', textAlign: 'center' }}>
+              <p style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '8px' }}>No messages found</p>
+              <p style={{ fontSize: '14px', color: '#666' }}>Your inbox is empty or all messages are sorted!</p>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Retro complete state overlay */}
+      {/* Complete state overlay */}
       {showCompleteState && (
-        <div className="fixed inset-0 z-50 bg-background/90 backdrop-blur-md flex items-center justify-center">
-          <div className="text-center max-w-md px-8">
-            <p className="text-4xl font-serif font-bold text-foreground mb-3">All done!</p>
-            <p className="text-lg text-muted-foreground mb-6">You've sorted all your messages. Nice work!</p>
-            <Button 
-              onClick={() => setCurrentMessageIndex(0)} 
-              className="rounded-full px-8 py-6 text-base btn-tactile" 
-              data-testid="button-restart"
-            >
-              Start Over
-            </Button>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0, 128, 128, 0.9)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="window" style={{ minWidth: '400px' }}>
+            <div className="title-bar">
+              <div className="title-bar-text">All Done!</div>
+            </div>
+            <div className="window-body" style={{ padding: '32px', textAlign: 'center' }}>
+              <p style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '8px' }}>All done!</p>
+              <p style={{ fontSize: '14px', color: '#666', marginBottom: '16px' }}>You've sorted all your messages. Nice work!</p>
+              <button 
+                onClick={() => setCurrentMessageIndex(0)} 
+                data-testid="button-restart"
+              >
+                Start Over
+              </button>
+            </div>
           </div>
         </div>
       )}
