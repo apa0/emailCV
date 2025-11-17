@@ -3,6 +3,7 @@ import { Star, Reply, Trash2, Mail, LucideIcon } from "lucide-react";
 import { type CornerZone as CornerZoneType } from "@shared/schema";
 import notepadIcon from "@assets/write_yellow-1_1763363855401.png";
 import pushpinIcon from "@assets/message_empty_tack-0_1763364036970.png";
+import envelopeIcon from "@assets/message_envelope_open-0_1763364112819.png";
 
 interface CornerZoneProps {
   zone: CornerZoneType;
@@ -92,6 +93,16 @@ export function CornerZone({ zone, label, action, isActive, dwellProgress }: Cor
             <img 
               src={pushpinIcon}
               alt="Pushpin"
+              style={{ 
+                width: '64px',
+                height: '64px',
+                imageRendering: 'pixelated'
+              }}
+            />
+          ) : action.toLowerCase() === 'readlater' || action.toLowerCase() === 'unsubscribe' ? (
+            <img 
+              src={envelopeIcon}
+              alt="Envelope"
               style={{ 
                 width: '64px',
                 height: '64px',
