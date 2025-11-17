@@ -18,29 +18,38 @@ import {
 } from "@shared/schema";
 import { storage } from "./storage";
 
-// Helper function to create email preview (truncate to ~240 chars)
-function createPreview(text: string, maxChars: number = 240): string {
-  if (!text) return '';
+// Helper function to decode Gmail message body
+function getEmailBody(payload: any): string {
+  if (!payload) return '';
   
-  // Normalize whitespace
-  const normalized = text.replace(/\s+/g, ' ').trim();
+  let body = '';
   
-  // If already short enough, return as-is
-  if (normalized.length <= maxChars) {
-    return normalized;
+  // Check if body data exists directly in payload
+  if (payload.body?.data) {
+    body = Buffer.from(payload.body.data, 'base64url').toString('utf-8');
+  }
+  // Check if body is in parts (multipart message)
+  else if (payload.parts) {
+    for (const part of payload.parts) {
+      // Look for text/plain part first
+      if (part.mimeType === 'text/plain' && part.body?.data) {
+        body = Buffer.from(part.body.data, 'base64url').toString('utf-8');
+        break;
+      }
+      // Fallback to text/html if no plain text
+      if (part.mimeType === 'text/html' && part.body?.data && !body) {
+        const htmlBody = Buffer.from(part.body.data, 'base64url').toString('utf-8');
+        // Strip HTML tags for plain text display
+        body = htmlBody.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+      // Recursively check nested parts
+      if (part.parts && !body) {
+        body = getEmailBody(part);
+      }
+    }
   }
   
-  // Truncate at word boundary
-  const truncated = normalized.substring(0, maxChars);
-  const lastSpace = truncated.lastIndexOf(' ');
-  
-  if (lastSpace > maxChars * 0.8) {
-    // Found a good word boundary near the end
-    return truncated.substring(0, lastSpace) + '...';
-  }
-  
-  // No good boundary, just hard cut
-  return truncated + '...';
+  return body.trim();
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -155,6 +164,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const senderName = fromMatch ? fromMatch[1].trim() : from;
             const senderEmail = fromMatch ? fromMatch[2].trim() : from;
 
+            // Extract full email body
+            const fullBody = getEmailBody(detail.data.payload);
+
             const gmailMessage: GmailMessage = {
               id: detail.data.id!,
               threadId: detail.data.threadId!,
@@ -162,6 +174,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               senderEmail: senderEmail,
               subject: subject || '(No Subject)',
               snippet: detail.data.snippet || '',
+              body: fullBody || detail.data.snippet || '',
               timestamp: parseInt(detail.data.internalDate || '0'),
               labelIds: detail.data.labelIds || [],
             };
