@@ -17,6 +17,13 @@ All six production features are fully implemented and tested:
 
 ## Recent Changes (November 17, 2024)
 
+**Production Build Fix (MediaPipe Migration):**
+- **Resolved Production Bundling Issue**: Migrated from legacy `@mediapipe/hands` to modern `@mediapipe/tasks-vision` API to fix "undefined is not a constructor" error in production builds
+- **Modern API Integration**: Now using `HandLandmarker` with `FilesetResolver` instead of legacy `Hands` class
+- **Improved Bundling**: New API works properly with Vite's production bundler without requiring configuration changes
+- **Performance**: Using `requestAnimationFrame` loop with `detectForVideo()` for efficient frame processing
+- **Maintained Functionality**: All hand tracking features preserved - mirrored landmarks, corner detection, thumbs-down gesture
+
 **Retro Design System (Complete Redesign):**
 - **Tavus.io-Inspired Aesthetic**: Complete retro 70s/80s computing nostalgia with warm, organic feel
 - **Color Palette**: Warm cream backgrounds (#FAF8F3), dark brown text (#2B1810), warm sage green accents (#7FA878), muted terracotta for destructive actions
@@ -67,11 +74,13 @@ Preferred communication style: Simple, everyday language.
 
 ### Hand Tracking System
 
-**Library**: MediaPipe Hands (browser-based)
+**Library**: MediaPipe Tasks Vision (modern API, browser-based)
 - Runs entirely in the browser for privacy and low latency
+- Uses `HandLandmarker` with GPU acceleration for real-time detection
 - Tracks single hand with index finger tip as cursor position
 - Normalized coordinates (0-1) mapped to viewport
 - Gesture detection for thumbs-down undo action
+- Processes video frames via `requestAnimationFrame` loop
 
 **Detection Zones** (Customizable):
 - Top-left (25% threshold): Default = Needs reply (customizable via settings)
@@ -169,9 +178,8 @@ Preferred communication style: Simple, everyday language.
 ### Key Libraries
 
 **Hand Tracking**:
-- `@mediapipe/hands` - Hand landmark detection
-- `@mediapipe/camera_utils` - Webcam stream management
-- `@mediapipe/drawing_utils` - Visual debugging utilities
+- `@mediapipe/tasks-vision` - Modern MediaPipe API with HandLandmarker for hand detection
+- `@mediapipe/drawing_utils` - Visual debugging utilities (legacy, can be removed if not used)
 
 **UI Framework**:
 - `@radix-ui/*` - Accessible component primitives (20+ components)
