@@ -85,15 +85,13 @@ export default function Home() {
         style={{ transform: 'scaleX(-1)' }}
         data-testid="camera-feed"
       />
-
       {/* Dark overlay for better contrast */}
       <div className="absolute inset-0 bg-black/30" />
-
       {/* Centered Windows 98 popup */}
       <div className="absolute inset-0 flex items-center justify-center z-10">
         <div className="window" style={{ width: '500px', maxWidth: '90vw' }}>
           <div className="title-bar">
-            <div className="title-bar-text">Welcome to Email Gesture Sorter</div>
+            <div className="title-bar-text">Welcome to Swipe Email</div>
             <div className="title-bar-controls">
               <button aria-label="Close" disabled></button>
             </div>
