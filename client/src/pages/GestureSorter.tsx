@@ -262,15 +262,6 @@ export default function GestureSorter() {
 
   return (
     <div className="w-screen h-screen overflow-hidden relative" data-testid="gesture-sorter">
-      {/* Demo mode banner */}
-      {isDemoMode && (
-        <div style={{ position: 'fixed', top: '24px', left: '50%', transform: 'translateX(-50%)', zIndex: 50, background: '#FFFF00', border: '2px solid #000080', padding: '8px 16px' }} data-testid="demo-mode-banner">
-          <p style={{ fontSize: '12px', fontWeight: 'bold', margin: 0 }}>
-            Demo Mode: Using mock data (Gmail connector needs additional scopes)
-          </p>
-        </div>
-      )}
-
       {/* Top navigation buttons */}
       <div style={{ position: 'fixed', top: '24px', left: '24px', zIndex: 50, display: 'flex', gap: '8px' }}>
         <Link href="/statistics">
