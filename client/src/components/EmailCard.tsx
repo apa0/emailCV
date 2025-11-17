@@ -1,7 +1,7 @@
 import { type GmailMessage } from "@shared/schema";
 import { motion } from "framer-motion";
-import { useRef, useEffect } from "react";
-import { Link } from "wouter";
+import { useRef, useEffect, useState } from "react";
+import { Link, useLocation } from "wouter";
 
 interface HandPosition {
   x: number;
@@ -21,6 +21,8 @@ export function EmailCard({ message, onSkip, animateToCorner, handPosition }: Em
   const prevHandYRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastUpdateTimeRef = useRef<number>(0);
+  const [, setLocation] = useLocation();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Handle gesture-based scrolling with throttling and damping
   useEffect(() => {
@@ -110,6 +112,18 @@ export function EmailCard({ message, onSkip, animateToCorner, handPosition }: Em
       return 'Yesterday';
     } else {
       return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      setIsLoggingOut(true);
+      await fetch('/api/oauth/google/logout', { method: 'POST' });
+      // Redirect to home page
+      setLocation('/');
+    } catch (error) {
+      console.error('Error logging out:', error);
+      setIsLoggingOut(false);
     }
   };
 
@@ -224,6 +238,13 @@ export function EmailCard({ message, onSkip, animateToCorner, handPosition }: Em
             <Link href="/statistics">
               <button data-testid="button-statistics">Inbox</button>
             </Link>
+            <button 
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              data-testid="button-logout"
+            >
+              {isLoggingOut ? "Logging out..." : "Log Out"}
+            </button>
             <button 
               onClick={onSkip}
               data-testid="button-skip"
