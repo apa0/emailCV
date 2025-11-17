@@ -1,18 +1,77 @@
-# Design Guidelines: Gesture-Controlled Gmail Sorter
+# Design Guidelines: GestureMail - Retro Gesture-Controlled Email Sorter
 
 ## Design Approach
-**System:** Material Design with custom gesture interface components
-**Rationale:** Utility-focused email management app requiring clear visual feedback, minimal distractions, and custom gesture tracking elements. Material Design provides solid foundation for cards and feedback while allowing custom gesture UI.
+**System:** Retro 70s/80s Computing Nostalgia with Modern Gesture Interface
+**Rationale:** Warm, human-centered email management inspired by Tavus.io's vintage aesthetic. Combines nostalgic design language with cutting-edge hand tracking technology for a friendly, approachable experience.
 
 ## Core Design Principles
-1. **Clarity Over Decoration:** Every visual element serves the gesture interaction
-2. **Immediate Feedback:** User always knows where their hand is and what action will trigger
-3. **Spatial Consistency:** Corner regions maintain fixed positions and visual treatment
-4. **Focus Hierarchy:** Email card is hero, everything else is supporting context
+1. **Warmth Over Clinical:** Cream backgrounds, soft edges, human touches
+2. **Vintage Typography:** Serif headings evoke classic computing, clean sans-serif for readability
+3. **Tactile Interactions:** Buttons feel pressable, corners feel magnetic
+4. **Retro Color Story:** Warm greens, muted pastels, dark browns - no harsh blues or grays
+5. **Organic Shapes:** Generous rounded corners, pill-shaped buttons, circular elements
+
+## Color Palette
+
+**Backgrounds:**
+- Primary Background: Warm cream/beige (#FAF8F3)
+- Card Background: Soft white with warm undertone (#FFFDF7)
+- Subtle Accent Background: Light peach/pink (#FFF5E6)
+
+**Text Colors:**
+- Primary Text: Rich dark brown (#2B1810)
+- Secondary Text: Medium warm brown (#5C4033)
+- Muted Text: Soft brown (#8B7355)
+
+**Accent Colors:**
+- Primary Action: Warm sage green (#7FA878)
+- Primary Hover: Deeper sage (#6B8E6B)
+- Success: Soft mint green (#A8D5A8)
+- Warning: Warm apricot (#F4B860)
+- Error: Muted terracotta (#D87C5C)
+
+**Corner Category Colors:**
+- Top-Left (Reply): Soft lavender (#B8A8D8)
+- Top-Right (Important): Warm gold (#E8C468)
+- Bottom-Left (Read Later): Calm sky blue (#8CB8D8)
+- Bottom-Right (Trash): Muted coral (#E89878)
+
+## Typography
+
+**Font Stack:**
+- **Headings (Serif):** 'Libre Baskerville', Georgia, serif
+  - Use for: Page titles, email subjects, corner labels
+  - Weights: 400 (regular), 700 (bold)
+  - Style: Classic, readable, vintage computer terminals
+  
+- **Body (Sans-Serif):** 'DM Sans', -apple-system, sans-serif
+  - Use for: Body text, email previews, UI elements
+  - Weights: 400 (regular), 500 (medium), 600 (semibold)
+  - Style: Clean, friendly, modern readability
+
+**Type Scale:**
+- Hero Title: 3.5rem (56px) - Libre Baskerville bold
+- Page Title: 2.5rem (40px) - Libre Baskerville bold
+- Section Header: 1.75rem (28px) - Libre Baskerville regular
+- Email Subject: 1.25rem (20px) - Libre Baskerville regular
+- Body Large: 1.125rem (18px) - DM Sans regular
+- Body: 1rem (16px) - DM Sans regular
+- Body Small: 0.875rem (14px) - DM Sans regular
+- Caption: 0.75rem (12px) - DM Sans medium, uppercase, letter-spacing
 
 ## Layout System
 
-**Spacing Units:** Tailwind units of 2, 4, 8, and 16 (p-2, h-8, m-4, p-16, etc.)
+**Spacing Philosophy:**
+- Generous breathing room between elements
+- Organic, asymmetric layouts where appropriate
+- Visual hierarchy through size and weight, not just color
+
+**Spacing Scale:**
+- Tight: 0.5rem (8px) - Within button groups
+- Cozy: 1rem (16px) - Between related elements
+- Comfortable: 1.5rem (24px) - Between UI sections
+- Spacious: 2rem (32px) - Between major sections
+- Generous: 3rem (48px) - Page margins
 
 **Full Viewport Layout:**
 - App occupies full screen (100vh, 100vw) - no scrolling
@@ -20,122 +79,199 @@
 - Center region (60% of viewport) for email card
 - Each corner has detection zone of ~25% viewport area
 
-**Grid Structure:**
-```
-[Important]              [Reply]
-    
-         [Email Card]
-         
-[Unsubscribe]           [Trash]
-```
+## Component Design
 
-## Typography
+### Buttons
 
-**Font Family:** 
-- Primary: Inter (Google Fonts) for UI elements
-- Email Content: System fonts for authenticity
+**Primary Button (Pill Shape):**
+- Border radius: 100px (full pill)
+- Padding: 0.875rem 2rem (14px 32px)
+- Font: DM Sans, 500 weight, 1rem
+- Background: Warm sage green (#7FA878)
+- Text: White
+- Hover: Scale(1.02), deeper green, subtle shadow
+- Active: Scale(0.98), even deeper green
+- Transition: all 150ms ease-out
 
-**Hierarchy:**
-- Email Subject: text-xl font-semibold
-- Sender Name: text-base font-medium
-- Email Preview: text-sm font-normal
-- Corner Labels: text-xs font-semibold uppercase tracking-wide
-- Timestamps: text-xs font-normal
+**Secondary Button:**
+- Same shape as primary
+- Background: Transparent
+- Border: 2px solid warm brown (#5C4033)
+- Text: Warm brown
+- Hover: Background warm cream, scale(1.02)
+- Active: Scale(0.98)
 
-## Component Library
+**Ghost Button:**
+- Same shape, no border
+- Background: Transparent
+- Text: Warm brown
+- Hover: Background light cream
+- Active: Slightly darker cream
 
 ### Email Card (Center)
-- Floating card with elevation (shadow-2xl)
-- Max width: 600px, min-height: 400px
-- Rounded corners: rounded-2xl
-- Padding: p-8
-- Structure: Sender avatar/icon → Subject → Preview (3-4 lines) → Timestamp
-- White background with subtle border
+
+**Structure:**
+- Max width: 640px
+- Min height: 480px
+- Border radius: 24px (organic, soft corners)
+- Padding: 2.5rem (40px)
+- Background: Soft white (#FFFDF7)
+- Border: 3px solid warm cream (#F0EBE3)
+- Shadow: Soft, warm shadow (not harsh gray)
+  - box-shadow: 0 8px 32px rgba(43, 24, 16, 0.08)
+
+**Content Layout:**
+- Sender info with vintage circular avatar (80px)
+- Subject in Libre Baskerville (1.25rem)
+- Preview text in DM Sans (1rem, line-height 1.6)
+- Timestamp in caption style
+- Generous line-height (1.6-1.8) for readability
 
 ### Corner Category Zones
-- Fixed positioned in each corner
-- Size: 120x120px active zone, 80x80px visual indicator
-- Icon + Label layout (vertical stack)
-- Icons: Material Icons (Star for Important, Reply arrow, Unsubscribe, Trash)
-- Spacing from edge: m-8
 
-**Visual States:**
-- Default: Semi-transparent overlay (opacity-40)
-- Hand Hovering: Glowing border, scale-110 transform, opacity-80
-- Dwell Progress: Radial progress indicator around icon (0-100%)
-- Completed: Brief pulse animation, opacity-100
+**Visual Treatment:**
+- Size: 140x140px visual area
+- Border radius: 20px (softer than modern sharp corners)
+- Background: Semi-transparent category color (opacity: 0.15)
+- Border: 3px solid category color (opacity: 0.3)
+- Icon size: 40px
+- Label: Libre Baskerville, 0.875rem, category color
 
-### Hand Position Indicator
-- Small circular cursor (w-6 h-6) following hand position
-- Soft glow effect (shadow-lg with spread)
-- Smooth tracking with CSS transitions (transition-all duration-75)
-- Visible over all content (z-50)
+**States:**
+- Default: Subtle presence, low opacity
+- Hand Hovering: 
+  - Scale(1.08)
+  - Opacity increases to 0.35 background
+  - Border opacity to 0.6
+  - Gentle pulsing glow
+- Dwell Progress:
+  - Circular progress ring (5px thick)
+  - Warm gradient matching category color
+  - Smooth 0-100% fill over 1.5s
+- Triggered:
+  - Brief scale(1.15) pulse
+  - Full opacity flash
+  - Card flies to corner
 
-### Gmail Connect Button (Pre-Auth)
-- Positioned in top-right corner (replacing Reply category)
-- Primary button style with Google branding colors reference
-- Size: px-6 py-3
-- Text: "Connect Gmail" with Gmail icon
-- Rounded: rounded-lg
+### Hand Skeleton Visualization
 
-### Skip Button
-- Minimal icon button (outline only)
-- Positioned bottom-center of email card
-- Size: w-10 h-10
-- Icon: Forward/Next arrow
-- Hover: subtle scale and border enhancement
+**Blue Skeleton Style:**
+- Dots at 21 hand landmarks:
+  - Fingertips: 6px diameter circles
+  - Joints/knuckles: 4px diameter circles
+- Connecting lines: 3px thick, rounded caps
+- Color: Soft retro blue (#6B9BD8)
+- Opacity: 80% (semi-transparent overlay)
+- Layer: Behind cursor dot, above webcam
 
-### Undo Feedback
-- Toast notification appearing top-center
-- Duration: 3 seconds
-- Text: "Action undone" with checkmark
-- Dismissible with fade animation
+### Hand Cursor
 
-## Animations
+**Design:**
+- Size: 24px diameter circle
+- Background: Warm sage green (#7FA878)
+- Border: 3px solid white
+- Shadow: 0 4px 12px rgba(127, 168, 120, 0.4)
+- Smooth tracking: transition 75ms linear
 
-**Critical Animations Only:**
+### Statistics Dashboard
 
-1. **Card Sort Transition:**
-   - Duration: 600ms ease-out
-   - Email card flies from center to target corner
-   - Scale down during flight (scale from 1 to 0.3)
-   - Fade out opacity
-   - New card fades in from center immediately after
+**Chart Style:**
+- Retro bar charts with rounded tops
+- Warm color palette for data visualization
+- Grid lines in muted brown (very subtle)
+- Numbers in Libre Baskerville
+- Labels in DM Sans
 
-2. **Dwell Progress:**
-   - Circular progress ring around corner icon
-   - Duration: 1.5 seconds (dwell time)
-   - Smooth fill animation
+**Cards:**
+- Same treatment as email card
+- Generous padding and spacing
+- Soft shadows, warm backgrounds
 
-3. **Undo Return:**
-   - Card flies back from corner to center
-   - Duration: 400ms ease-in
-   - Scale up from 0.3 to 1
+## Animations & Interactions
 
-4. **Hand Cursor:**
-   - Smooth position tracking (75ms transition)
-   - No easing for natural feel
+**Philosophy:** Everything feels tactile and responsive, like physical buttons
 
-## Visual Feedback System
+**Button Interactions:**
+- Hover: Scale(1.02), 150ms ease-out
+- Active/Press: Scale(0.98), 100ms ease-in
+- Release: Return to normal, 150ms ease-out
+- Focus: Warm glow outline (not harsh blue)
 
-**Corner Highlight States:**
-- Inactive: Subtle outline, low opacity
-- Active (hand present): Bright glow, increased opacity, pulsing border
-- Triggered: Brief flash, then card animation begins
+**Card Sort Transition:**
+- Duration: 650ms ease-out
+- Email card flies from center to target corner
+- Scale: 1 → 0.25 during flight
+- Rotation: Subtle 5deg tilt toward corner
+- Opacity: 1 → 0
+- Next card: Fade in with gentle scale (0.95 → 1) over 400ms
 
-**Connection States:**
-- Loading: Spinner in center
-- Error: Red toast notification top-center
-- Success: Green checkmark, fade to main interface
+**Corner Hover Feedback:**
+- Entry: 200ms ease-out scale and opacity
+- Dwell progress: Smooth 1500ms linear fill
+- Exit: 150ms ease-in return to default
 
-## Accessibility & Clarity
+**Page Transitions:**
+- Soft fade transitions (300ms)
+- No harsh cuts or slides
+- Gentle scale on page elements (0.98 → 1)
 
-- High contrast for corner labels and icons
-- Clear visual boundaries for gesture zones
-- Keyboard shortcut overlay (toggle with '?' key): I=Important, R=Reply, U=Unsubscribe, T=Trash, S=Skip, Z=Undo
-- Camera permission prompt with clear explanation
-- Webcam feed thumbnail (small, bottom-left, 160x120px) for hand tracking verification
+## Accessibility
 
-## Images
+**Keyboard Shortcuts:**
+- 1-4: Corner actions
+- S: Skip
+- U: Undo
+- ?: Help dialog
+- Visual indicator: Warm toast notification
 
-**No hero images needed.** This is a full-screen utility application where every pixel serves the gesture interaction. The email card displays sender avatars (generated from initials if no profile picture) as the only imagery.
+**Focus States:**
+- Warm sage green outline (3px)
+- No harsh blue browser defaults
+- Visible on all interactive elements
+
+**Contrast:**
+- All text meets WCAG AA standards
+- Warm colors chosen for readability
+- No pure black or pure white
+
+## Voice & Tone
+
+**Visual Language:**
+- Friendly, not corporate
+- Warm, not clinical
+- Nostalgic, not outdated
+- Human, not robotic
+- Playful, not silly
+
+**Copy Style:**
+- Conversational and warm
+- "Sort your email like it's 1982" vibes
+- Encouraging, not demanding
+- Examples:
+  - "Let's sort some email!" not "Process inbox"
+  - "Nice work!" not "Task completed"
+  - "Oops, want to undo?" not "Action failed"
+
+## Special Touches
+
+**Micro-interactions:**
+- Buttons have subtle shadow shift on press
+- Cards have gentle hover lift
+- Success states show warm checkmarks
+- Loading states use retro spinner (not modern infinite)
+
+**Rounded Everything:**
+- Buttons: Full pill (border-radius: 100px)
+- Cards: Generous (border-radius: 24px)
+- Corners: Soft (border-radius: 20px)
+- Avatars: Perfect circles
+- Badges: Pills (border-radius: 100px)
+
+**No Sharp Edges:**
+- All borders have at least 8px radius
+- Embrace organic, friendly shapes
+- Modern sharp corners are for spreadsheets, not this app
+
+---
+
+This design system creates a warm, inviting email sorting experience that feels like stepping back to a friendlier era of computing while using cutting-edge gesture technology.
