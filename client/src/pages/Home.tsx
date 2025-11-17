@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { Hands, Results } from "@mediapipe/hands";
-import { Camera } from "@mediapipe/camera_utils";
+import { FilesetResolver, HandLandmarker, HandLandmarkerResult } from "@mediapipe/tasks-vision";
 import { HandCursor } from "@/components/HandCursor";
 import { HandSkeleton } from "@/components/HandSkeleton";
 import { type HandPosition } from "@shared/schema";
@@ -60,12 +59,12 @@ export default function Home() {
     return thumbPointingUp && indexCurled && middleCurled && ringCurled && pinkyCurled;
   }, []);
 
-  const onResults = useCallback((results: Results) => {
-    if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-      const landmarks = results.multiHandLandmarks[0];
+  const processResults = useCallback((results: HandLandmarkerResult) => {
+    if (results.landmarks && results.landmarks.length > 0) {
+      const landmarks = results.landmarks[0];
       
       // Mirror all landmarks for natural interaction
-      const mirroredLandmarks = landmarks.map((lm: any) => ({
+      const mirroredLandmarks = landmarks.map((lm) => ({
         x: 1 - lm.x,
         y: lm.y,
         z: lm.z,
@@ -100,36 +99,80 @@ export default function Home() {
   useEffect(() => {
     if (!videoRef.current) return;
 
-    const hands = new Hands({
-      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`,
-    });
+    let isActive = true;
+    let handLandmarker: HandLandmarker | null = null;
+    let animationFrameId: number | null = null;
 
-    hands.setOptions({
-      maxNumHands: 1,
-      modelComplexity: 1,
-      minDetectionConfidence: 0.7,
-      minTrackingConfidence: 0.7,
-    });
+    async function initializeHandLandmarker() {
+      try {
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
+        );
+        
+        handLandmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numHands: 1,
+          minHandDetectionConfidence: 0.7,
+          minHandPresenceConfidence: 0.7,
+          minTrackingConfidence: 0.7
+        });
 
-    hands.onResults(onResults);
-
-    const camera = new Camera(videoRef.current, {
-      onFrame: async () => {
+        // Start webcam
         if (videoRef.current) {
-          await hands.send({ image: videoRef.current });
+          const stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { width: 1280, height: 720 } 
+          });
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play();
         }
-      },
-      width: 1280,
-      height: 720,
-    });
 
-    camera.start();
+        let lastVideoTime = -1;
+        
+        const detectHands = () => {
+          if (!isActive || !videoRef.current || !handLandmarker) return;
+
+          const currentTime = videoRef.current.currentTime;
+          
+          if (currentTime !== lastVideoTime) {
+            lastVideoTime = currentTime;
+            
+            const results = handLandmarker.detectForVideo(
+              videoRef.current,
+              performance.now()
+            );
+            
+            processResults(results);
+          }
+
+          animationFrameId = requestAnimationFrame(detectHands);
+        };
+
+        detectHands();
+      } catch (error) {
+        console.error("Error initializing hand landmarker:", error);
+      }
+    }
+
+    initializeHandLandmarker();
 
     return () => {
-      camera.stop();
-      hands.close();
+      isActive = false;
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+      if (handLandmarker) {
+        handLandmarker.close();
+      }
+      if (videoRef.current?.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+      }
     };
-  }, [onResults]);
+  }, [processResults]);
 
   const handleConnect = async () => {
     try {
