@@ -85,23 +85,43 @@ Preferred communication style: Simple, everyday language.
 
 ### Gmail Integration Pattern
 
-**Authentication**: Replit Gmail Connector
-- OAuth2 flow managed by Replit infrastructure
-- Access tokens refreshed automatically
-- Graceful degradation when scopes unavailable
+**Authentication**: Direct Google OAuth2
+- Custom OAuth implementation using googleapis library
+- OAuth2 client with client ID and secret from Google Cloud Console
+- Session-based token storage with express-session
+- Automatic token refresh when expired
+- CSRF protection via state parameter verification
+
+**OAuth Configuration**:
+- Client credentials: GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (environment variables)
+- Redirect URI: https://{REPLIT_DEV_DOMAIN}/oauth2callback
+- Access type: offline (to receive refresh token)
+- Prompt: consent (to ensure refresh token on first auth)
 
 **Scope Requirements**:
 - `gmail.readonly` - Read inbox messages
 - `gmail.modify` - Apply labels and move messages
 
-**Fallback Behavior**: When proper scopes are unavailable, application automatically switches to demonstration mode with realistic mock data. This ensures the application remains functional for testing and development.
+**Token Management**:
+- Access and refresh tokens stored in session (httpOnly cookies)
+- Refresh token preserved across token refreshes (Google only returns new one on first auth)
+- Automatic token refresh when access token expires
+- Session secret for encryption: SESSION_SECRET environment variable
+
+**Security Features**:
+- CSRF protection: Cryptographically random state parameter (32 bytes)
+- State verification in OAuth callback before accepting tokens
+- Secure session cookies with httpOnly flag
+- Token refresh preserves existing refresh_token
+
+**Fallback Behavior**: When not authenticated or API calls fail, application automatically switches to demonstration mode with realistic mock data. This ensures the application remains functional for testing and development.
 
 **Label Management**:
 - Creates custom labels if they don't exist (Reply, Unsubscribe)
 - Uses Gmail's built-in Important and Trash functionality
 - Maintains previous label state for undo functionality
 
-**Rationale**: Replit connectors simplify OAuth complexity. Fallback mode enables development and demonstration without full API access. Label-based approach allows non-destructive sorting.
+**Rationale**: Direct OAuth provides full control over authentication flow and token management. Session-based storage ensures security. Fallback mode enables development and demonstration without authentication. Label-based approach allows non-destructive sorting.
 
 ## External Dependencies
 
