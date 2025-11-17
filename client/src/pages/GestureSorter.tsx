@@ -47,10 +47,9 @@ export default function GestureSorter() {
 
   const isGmailConnected = connectionStatus?.connected ?? false;
 
-  // Fetch Gmail messages
+  // Fetch Gmail messages (always fetch - will use demo data if not authenticated)
   const { data: messagesResponse, isLoading: messagesLoading } = useQuery<GmailMessagesResponse>({
     queryKey: ["/api/gmail/messages"],
-    enabled: isGmailConnected,
   });
 
   const messages = messagesResponse?.messages || (Array.isArray(messagesResponse) ? messagesResponse : []);
@@ -247,57 +246,10 @@ export default function GestureSorter() {
     }
   }, [gesture, lastSortedMessage, undoMutation]);
 
-  // Loading state
-  if (!isGmailConnected) {
-    return (
-      <div className="w-screen h-screen bg-background flex items-center justify-center">
-        <GmailConnectButton />
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-foreground mb-4">
-            GestureMail
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-md">
-            Sort your Gmail inbox using intuitive hand gestures.
-            <br />
-            Connect your Gmail account to get started.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (messagesLoading) {
-    return (
-      <div className="w-screen h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
-          <p className="text-lg text-muted-foreground">Loading your inbox...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!messages || messages.length === 0) {
-    return (
-      <div className="w-screen h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-2xl font-semibold text-foreground mb-2">No messages found</p>
-          <p className="text-muted-foreground">Your inbox is empty or all messages are sorted!</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (currentMessageIndex >= messages.length) {
-    return (
-      <div className="w-screen h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-2xl font-semibold text-foreground mb-2">All done!</p>
-          <p className="text-muted-foreground">You've sorted all your messages.</p>
-        </div>
-      </div>
-    );
-  }
+  // Show loading state overlay
+  const showLoading = messagesLoading && !messages;
+  const showEmptyState = !messagesLoading && (!messages || messages.length === 0);
+  const showCompleteState = !messagesLoading && messages && currentMessageIndex >= messages.length;
 
   return (
     <div className="w-screen h-screen bg-background overflow-hidden relative" data-testid="gesture-sorter">
@@ -311,13 +263,16 @@ export default function GestureSorter() {
       )}
 
       {/* Top navigation buttons */}
-      <div className="fixed top-4 left-4 z-50">
+      <div className="fixed top-4 left-4 z-50 flex gap-2">
         <Link href="/statistics">
           <Button variant="outline" size="sm" data-testid="button-statistics">
             <BarChart3 className="w-4 h-4 mr-2" />
             Statistics
           </Button>
         </Link>
+        {!isGmailConnected && (
+          <GmailConnectButton />
+        )}
       </div>
 
       {/* Batch mode toggle and progress */}
@@ -370,15 +325,17 @@ export default function GestureSorter() {
       />
 
       {/* Email card in center */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="pointer-events-auto">
-          <EmailCard
-            message={currentMessage}
-            onSkip={handleSkip}
-            animateToCorner={animatingToCorner}
-          />
+      {currentMessage && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="pointer-events-auto">
+            <EmailCard
+              message={currentMessage}
+              onSkip={handleSkip}
+              animateToCorner={animatingToCorner}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Hand cursor */}
       <HandCursor position={handPosition} />
@@ -405,6 +362,39 @@ export default function GestureSorter() {
       {keyboardAction && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-primary text-primary-foreground px-4 py-2 rounded-lg shadow-lg animate-in fade-in slide-in-from-bottom-2" data-testid="keyboard-indicator">
           <span className="text-sm font-medium">Keyboard shortcut used</span>
+        </div>
+      )}
+
+      {/* Loading overlay */}
+      {showLoading && (
+        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center">
+          <div className="text-center">
+            <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
+            <p className="text-lg text-muted-foreground">Loading your inbox...</p>
+          </div>
+        </div>
+      )}
+
+      {/* Empty state overlay */}
+      {showEmptyState && (
+        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-2xl font-semibold text-foreground mb-2">No messages found</p>
+            <p className="text-muted-foreground">Your inbox is empty or all messages are sorted!</p>
+          </div>
+        </div>
+      )}
+
+      {/* Complete state overlay */}
+      {showCompleteState && (
+        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-2xl font-semibold text-foreground mb-2">All done!</p>
+            <p className="text-muted-foreground mb-4">You've sorted all your messages.</p>
+            <Button onClick={() => setCurrentMessageIndex(0)} data-testid="button-restart">
+              Start Over
+            </Button>
+          </div>
         </div>
       )}
     </div>
