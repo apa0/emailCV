@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=EB+Garamond:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@300;400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -72,9 +72,9 @@
   --chart-4: 39 95% 63%;  /* Warm gold */
   --chart-5: 11 72% 65%;  /* Warm coral */
   
-  /* Fonts - Retro Typography */
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: Georgia, serif;
+  /* Fonts - Modern Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+  --font-serif: 'EB Garamond', Georgia, serif;
   --font-serif-condensed: 'EB Garamond', Georgia, serif;
   --font-mono: 'Courier New', Courier, monospace;
   
@@ -226,9 +226,9 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
   
-  /* Retro Typography - Serif for headings */
+  /* Modern Typography - Light serif for headings */
   h1, h2, h3, h4, h5, h6 {
-    @apply font-serif;
+    @apply font-serif font-light;
   }
 }
 
@@ -361,10 +361,10 @@
     @apply scale-[0.98];
   }
   
-  /* Custom condensed light serif for email subjects - similar to Georgia Pro Condensed Light */
+  /* Custom light serif with elegant spacing */
   .font-condensed-light {
     font-family: 'EB Garamond', Georgia, serif;
     font-weight: 300;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
 }
