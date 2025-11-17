@@ -45,39 +45,39 @@ export function CornerZone({ zone, label, action, isActive, dwellProgress }: Cor
       transition={{ duration: isCompleted ? 0.1 : 0.15 }}
       data-testid={`zone-${action}`}
       style={{
-        width: '80px',
-        padding: '4px',
+        width: '160px',
+        padding: '8px',
       }}
     >
       {/* Windows 98 Desktop Icon with selection rectangle */}
       <div style={{
         width: '100%',
-        padding: '4px',
+        padding: '8px',
         background: isActive ? '#000080' : 'transparent',
-        border: isActive ? '1px dotted white' : '1px solid transparent',
+        border: isActive ? '2px dotted white' : '2px solid transparent',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '4px'
+        gap: '8px'
       }}
       data-testid={`zone-container-${action}`}
       >
         {/* Icon */}
         <div 
           style={{
-            width: '48px',
-            height: '48px',
+            width: '96px',
+            height: '96px',
             background: '#C0C0C0',
-            border: '2px outset #DFDFDF',
+            border: '4px outset #DFDFDF',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '2px 2px 4px rgba(0,0,0,0.3)'
+            boxShadow: '4px 4px 8px rgba(0,0,0,0.3)'
           }}
           data-testid={`zone-icon-${action}`}
         >
           <Icon 
-            className="w-8 h-8"
+            className="w-16 h-16"
             style={{ color: isCompleted ? '#000080' : '#000000' }}
             strokeWidth={2}
           />
@@ -86,17 +86,17 @@ export function CornerZone({ zone, label, action, isActive, dwellProgress }: Cor
         {/* Icon Label - black text unless selected */}
         <div 
           style={{
-            fontSize: '11px',
+            fontSize: '22px',
             color: isActive ? 'white' : 'black',
             textAlign: 'center',
             fontFamily: 'MS Sans Serif, Arial, sans-serif',
-            textShadow: isActive ? '1px 1px 2px rgba(0,0,0,0.8)' : 'none',
-            maxWidth: '72px',
+            textShadow: isActive ? '2px 2px 4px rgba(0,0,0,0.8)' : 'none',
+            maxWidth: '144px',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'normal',
             lineHeight: '1.2',
-            padding: '2px'
+            padding: '4px'
           }} 
           data-testid={`zone-label-${action}`}
         >
@@ -108,11 +108,11 @@ export function CornerZone({ zone, label, action, isActive, dwellProgress }: Cor
       {isActive && dwellProgress > 0 && (
         <div 
           style={{
-            marginTop: '4px',
+            marginTop: '8px',
             width: '100%',
-            height: '4px',
+            height: '8px',
             background: '#DFDFDF',
-            border: '1px inset #808080'
+            border: '2px inset #808080'
           }}
           data-testid={`zone-progress-${action}`}
         >
