@@ -1,14 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, BarChart3, TrendingUp, Zap, Mail } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, BarChart3, TrendingUp, Zap, Mail, RefreshCw } from "lucide-react";
 import { Link } from "wouter";
 import { type SortingStatistics } from "@shared/schema";
 import { useMemo } from "react";
 
 export default function Statistics() {
-  const { data: stats, isLoading } = useQuery<SortingStatistics[]>({
+  const { data: stats, isLoading, refetch } = useQuery<SortingStatistics[]>({
     queryKey: ["/api/stats"],
+    refetchInterval: 2000, // Auto-refresh every 2 seconds
   });
 
   // Calculate statistics
@@ -71,15 +73,31 @@ export default function Statistics() {
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-foreground mb-2">Sorting Statistics</h1>
-            <p className="text-muted-foreground">Track your email sorting productivity and patterns</p>
+            <div className="flex items-center gap-3 mb-2">
+              <h1 className="text-3xl font-bold text-foreground">Sorting Statistics</h1>
+              <Badge variant="secondary" className="animate-pulse">
+                Live Updates
+              </Badge>
+            </div>
+            <p className="text-muted-foreground">Track your email sorting productivity and patterns (refreshes every 2 seconds)</p>
           </div>
-          <Link href="/">
-            <Button variant="outline" data-testid="button-back">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Sorter
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => refetch()}
+              data-testid="button-refresh"
+            >
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Refresh
             </Button>
-          </Link>
+            <Link href="/">
+              <Button variant="outline" size="sm" data-testid="button-back">
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Sorter
+              </Button>
+            </Link>
+          </div>
         </div>
 
         {/* Summary Cards */}
