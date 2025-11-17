@@ -14,9 +14,8 @@ import { useHandTracking } from "@/hooks/useHandTracking";
 import { useDwellDetection } from "@/hooks/useDwellDetection";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { type GmailMessage, type GmailMessagesResponse, type UserPreferences, type CornerZone as CornerZoneType } from "@shared/schema";
-import { Loader2, Zap, BarChart3 } from "lucide-react";
+import { Loader2, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
 
 // Default corner action map
@@ -35,8 +34,6 @@ export default function GestureSorter() {
   const [lastSortedMessage, setLastSortedMessage] = useState<{ messageId: string, previousLabelIds: string[] } | null>(null);
   const [showKeyboardHelp, setShowKeyboardHelp] = useState(false);
   const [keyboardAction, setKeyboardAction] = useState<string | null>(null);
-  const [batchMode, setBatchMode] = useState(false);
-  const [processedCount, setProcessedCount] = useState(0);
 
   const { handPosition, handLandmarks, gesture, activeCorner } = useHandTracking(videoElement);
 
@@ -176,55 +173,33 @@ export default function GestureSorter() {
       previousLabelIds: currentMessage.labelIds,
     });
 
-    // In batch mode, skip animation for faster processing
-    if (batchMode) {
-      setProcessedCount((prev) => prev + 1);
-      
-      labelMutation.mutate(
-        { 
-          messageId: currentMessage.id, 
-          action, 
-          corner,
-          emailSubject: currentMessage.subject,
-          emailSender: currentMessage.sender,
-          emailSnippet: currentMessage.snippet
-        },
-        {
-          onSuccess: () => {
-            // Immediate advance to next message in batch mode
-            setCurrentMessageIndex((prev) => prev + 1);
-          },
-        }
-      );
-    } else {
-      // Normal mode: animate card to corner
-      setAnimatingToCorner(corner);
+    // Animate card to corner
+    setAnimatingToCorner(corner);
 
-      labelMutation.mutate(
-        { 
-          messageId: currentMessage.id, 
-          action, 
-          corner,
-          emailSubject: currentMessage.subject,
-          emailSender: currentMessage.sender,
-          emailSnippet: currentMessage.snippet
-        },
-        {
-          onSuccess: () => {
-            // Move to next message after animation completes
-            setTimeout(() => {
-              setAnimatingToCorner(null);
-              setCurrentMessageIndex((prev) => prev + 1);
-            }, 700);
-          },
-          onError: () => {
-            // Reset animation on error
+    labelMutation.mutate(
+      { 
+        messageId: currentMessage.id, 
+        action, 
+        corner,
+        emailSubject: currentMessage.subject,
+        emailSender: currentMessage.sender,
+        emailSnippet: currentMessage.snippet
+      },
+      {
+        onSuccess: () => {
+          // Move to next message after animation completes
+          setTimeout(() => {
             setAnimatingToCorner(null);
-          },
-        }
-      );
-    }
-  }, [currentMessage, labelMutation, batchMode, cornerActionMap]);
+            setCurrentMessageIndex((prev) => prev + 1);
+          }, 700);
+        },
+        onError: () => {
+          // Reset animation on error
+          setAnimatingToCorner(null);
+        },
+      }
+    );
+  }, [currentMessage, labelMutation, cornerActionMap]);
 
   const dwellProgress = useDwellDetection(activeCorner, handleDwellComplete);
 
@@ -311,24 +286,7 @@ export default function GestureSorter() {
         )}
       </div>
 
-      {/* Batch mode toggle and progress */}
-      <div className="fixed top-4 right-4 z-50 flex items-center gap-3">
-        {batchMode && (
-          <Badge variant="secondary" className="px-3 py-1.5" data-testid="batch-progress">
-            <Zap className="w-3 h-3 mr-1.5" />
-            {processedCount} / {messages.length} sorted
-          </Badge>
-        )}
-        <Button
-          variant={batchMode ? "default" : "outline"}
-          size="sm"
-          onClick={() => setBatchMode(!batchMode)}
-          data-testid="button-batch-mode"
-        >
-          <Zap className="w-4 h-4 mr-2" />
-          {batchMode ? "Batch Mode ON" : "Batch Mode"}
-        </Button>
-      </div>
+      
 
       {/* Corner zones */}
       <CornerZone
