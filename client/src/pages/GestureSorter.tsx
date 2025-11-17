@@ -264,19 +264,19 @@ export default function GestureSorter() {
 
   return (
     <div className="w-screen h-screen overflow-hidden relative" data-testid="gesture-sorter">
-      {/* Demo mode banner */}
+      {/* Retro Demo mode banner */}
       {isDemoMode && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-primary/10 border border-primary/30 rounded-lg px-4 py-2 shadow-lg" data-testid="demo-mode-banner">
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-primary/15 border-2 border-primary/40 rounded-full px-6 py-3 shadow-xl backdrop-blur-sm" data-testid="demo-mode-banner">
           <p className="text-sm text-foreground font-medium">
             Demo Mode: Using mock data (Gmail connector needs additional scopes)
           </p>
         </div>
       )}
 
-      {/* Top navigation buttons */}
-      <div className="fixed top-4 left-4 z-50 flex gap-2">
+      {/* Retro top navigation buttons */}
+      <div className="fixed top-6 left-6 z-50 flex gap-3">
         <Link href="/statistics">
-          <Button variant="outline" size="sm" data-testid="button-statistics">
+          <Button variant="outline" size="sm" className="rounded-full px-6 btn-tactile" data-testid="button-statistics">
             <BarChart3 className="w-4 h-4 mr-2" />
             Statistics
           </Button>
@@ -355,40 +355,45 @@ export default function GestureSorter() {
         }}
       />
 
-      {/* Keyboard action indicator */}
+      {/* Retro keyboard action indicator */}
       {keyboardAction && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-primary text-primary-foreground px-4 py-2 rounded-lg shadow-lg animate-in fade-in slide-in-from-bottom-2" data-testid="keyboard-indicator">
-          <span className="text-sm font-medium">Keyboard shortcut used</span>
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-primary text-primary-foreground px-6 py-3 rounded-full shadow-2xl animate-in fade-in slide-in-from-bottom-2 border-2 border-primary-foreground/20" data-testid="keyboard-indicator">
+          <span className="text-sm font-semibold">Keyboard shortcut used</span>
         </div>
       )}
 
-      {/* Loading overlay */}
+      {/* Retro loading overlay */}
       {showLoading && (
-        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center">
+        <div className="fixed inset-0 z-50 bg-background/90 backdrop-blur-md flex items-center justify-center">
           <div className="text-center">
-            <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
-            <p className="text-lg text-muted-foreground">Loading your inbox...</p>
+            <Loader2 className="w-16 h-16 animate-spin text-primary mx-auto mb-6" strokeWidth={2.5} />
+            <p className="text-xl font-serif font-bold text-foreground">Loading your inbox...</p>
+            <p className="text-sm text-muted-foreground mt-2">Just a moment</p>
           </div>
         </div>
       )}
 
-      {/* Empty state overlay */}
+      {/* Retro empty state overlay */}
       {showEmptyState && (
-        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center">
-          <div className="text-center">
-            <p className="text-2xl font-semibold text-foreground mb-2">No messages found</p>
-            <p className="text-muted-foreground">Your inbox is empty or all messages are sorted!</p>
+        <div className="fixed inset-0 z-50 bg-background/90 backdrop-blur-md flex items-center justify-center">
+          <div className="text-center max-w-md px-8">
+            <p className="text-4xl font-serif font-bold text-foreground mb-3">No messages found</p>
+            <p className="text-lg text-muted-foreground">Your inbox is empty or all messages are sorted!</p>
           </div>
         </div>
       )}
 
-      {/* Complete state overlay */}
+      {/* Retro complete state overlay */}
       {showCompleteState && (
-        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center">
-          <div className="text-center">
-            <p className="text-2xl font-semibold text-foreground mb-2">All done!</p>
-            <p className="text-muted-foreground mb-4">You've sorted all your messages.</p>
-            <Button onClick={() => setCurrentMessageIndex(0)} data-testid="button-restart">
+        <div className="fixed inset-0 z-50 bg-background/90 backdrop-blur-md flex items-center justify-center">
+          <div className="text-center max-w-md px-8">
+            <p className="text-4xl font-serif font-bold text-foreground mb-3">All done!</p>
+            <p className="text-lg text-muted-foreground mb-6">You've sorted all your messages. Nice work!</p>
+            <Button 
+              onClick={() => setCurrentMessageIndex(0)} 
+              className="rounded-full px-8 py-6 text-base btn-tactile" 
+              data-testid="button-restart"
+            >
               Start Over
             </Button>
           </div>

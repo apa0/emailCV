@@ -42,65 +42,70 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
   const getCornerPosition = () => {
     switch (animateToCorner) {
       case "top-left":
-        return { x: "-45vw", y: "-45vh", scale: 0.3, opacity: 0 };
+        return { x: "-45vw", y: "-45vh", scale: 0.25, opacity: 0, rotate: -5 };
       case "top-right":
-        return { x: "45vw", y: "-45vh", scale: 0.3, opacity: 0 };
+        return { x: "45vw", y: "-45vh", scale: 0.25, opacity: 0, rotate: 5 };
       case "bottom-left":
-        return { x: "-45vw", y: "45vh", scale: 0.3, opacity: 0 };
+        return { x: "-45vw", y: "45vh", scale: 0.25, opacity: 0, rotate: -5 };
       case "bottom-right":
-        return { x: "45vw", y: "45vh", scale: 0.3, opacity: 0 };
+        return { x: "45vw", y: "45vh", scale: 0.25, opacity: 0, rotate: 5 };
       default:
-        return { x: 0, y: 0, scale: 1, opacity: 1 };
+        return { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0 };
     }
   };
 
   return (
     <motion.div
-      initial={{ scale: 0.8, opacity: 0 }}
-      animate={animateToCorner ? getCornerPosition() : { scale: 1, opacity: 1, x: 0, y: 0 }}
-      transition={{ duration: animateToCorner ? 0.6 : 0.3, ease: "easeOut" }}
-      className="w-full max-w-[450px]"
+      initial={{ scale: 0.95, opacity: 0, y: 20 }}
+      animate={animateToCorner ? getCornerPosition() : { scale: 1, opacity: 1, x: 0, y: 0, rotate: 0 }}
+      transition={{ 
+        duration: animateToCorner ? 0.65 : 0.4, 
+        ease: animateToCorner ? "easeInOut" : "easeOut" 
+      }}
+      className="w-full max-w-[560px]"
       data-testid="email-card"
     >
-      <Card className="p-6 shadow-2xl border-card-border">
-        <div className="flex items-start gap-4 mb-6">
-          <Avatar className="w-12 h-12">
-            <AvatarFallback className="bg-primary text-primary-foreground font-semibold">
+      <Card className="p-8 shadow-2xl border-[3px] border-card-border rounded-3xl bg-card/95 backdrop-blur-sm">
+        <div className="flex items-start gap-5 mb-6">
+          {/* Retro circular avatar - larger */}
+          <Avatar className="w-16 h-16 border-3 border-primary/20">
+            <AvatarFallback className="bg-primary text-primary-foreground font-semibold text-lg">
               {getInitials(message.sender)}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <div className="font-medium text-base text-foreground mb-1" data-testid="email-sender">
+            <div className="font-medium text-lg text-foreground mb-1" data-testid="email-sender">
               {message.sender}
             </div>
-            <div className="text-xs text-muted-foreground" data-testid="email-timestamp">
+            <div className="text-sm text-muted-foreground font-medium" data-testid="email-timestamp">
               {formatDate(message.timestamp)}
             </div>
           </div>
         </div>
         
-        <h2 className="text-xl font-semibold text-foreground mb-4 line-clamp-2" data-testid="email-subject">
+        {/* Retro serif subject line */}
+        <h2 className="text-2xl font-serif font-bold text-foreground mb-5 line-clamp-2 leading-snug" data-testid="email-subject">
           {message.subject}
         </h2>
         
         {!isExpanded ? (
-          <p className="text-sm text-foreground/80 line-clamp-4 leading-relaxed" data-testid="email-snippet">
+          <p className="text-base text-foreground/85 line-clamp-4 leading-relaxed" data-testid="email-snippet">
             {message.snippet}
           </p>
         ) : (
-          <ScrollArea className="h-[300px] pr-4">
+          <ScrollArea className="h-[320px] pr-4">
             <AnimatePresence>
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="text-sm text-foreground/80 leading-relaxed whitespace-pre-wrap"
+                transition={{ duration: 0.2 }}
+                className="text-base text-foreground/85 leading-relaxed whitespace-pre-wrap"
                 data-testid="email-full-content"
               >
                 {message.snippet}
                 {"\n\n"}
-                {/* In real implementation, this would show the full email body */}
-                <span className="text-muted-foreground italic">
+                <span className="text-muted-foreground italic font-serif">
                   (Full email content would appear here when Gmail API has proper scopes)
                 </span>
               </motion.div>
@@ -108,21 +113,23 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
           </ScrollArea>
         )}
 
-        <div className="flex items-center justify-center gap-2 mt-6">
+        {/* Retro pill-shaped buttons */}
+        <div className="flex items-center justify-center gap-3 mt-7">
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={() => setIsExpanded(!isExpanded)}
+            className="rounded-full px-6 btn-tactile"
             data-testid="button-expand"
           >
             {isExpanded ? (
               <>
-                <ChevronUp className="w-4 h-4 mr-1" />
+                <ChevronUp className="w-4 h-4 mr-2" />
                 Show less
               </>
             ) : (
               <>
-                <ChevronDown className="w-4 h-4 mr-1" />
+                <ChevronDown className="w-4 h-4 mr-2" />
                 Show more
               </>
             )}
@@ -131,9 +138,10 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
             variant="outline"
             size="icon"
             onClick={onSkip}
+            className="rounded-full h-10 w-10 btn-tactile"
             data-testid="button-skip"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-5 h-5" />
           </Button>
         </div>
       </Card>

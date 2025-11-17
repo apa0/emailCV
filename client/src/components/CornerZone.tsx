@@ -13,9 +13,9 @@ interface CornerZoneProps {
 const iconMap: Record<string, LucideIcon> = {
   important: Star,
   reply: Reply,
+  readlater: Mail,
   unsubscribe: Mail,
   trash: Trash2,
-  // Default icon for unknown actions
 };
 
 function getIcon(action: string): LucideIcon {
@@ -29,82 +29,149 @@ const zonePositionMap: Record<NonNullable<CornerZoneType>, string> = {
   "bottom-right": "bottom-8 right-8",
 };
 
+// Retro warm color palette for each corner
+const cornerColors: Record<NonNullable<CornerZoneType>, {
+  bg: string;
+  bgActive: string;
+  bgComplete: string;
+  border: string;
+  borderActive: string;
+  text: string;
+  textActive: string;
+  glow: string;
+}> = {
+  "top-left": {
+    bg: "bg-purple-100/40",
+    bgActive: "bg-purple-200/60",
+    bgComplete: "bg-purple-400",
+    border: "border-purple-300/50",
+    borderActive: "border-purple-400",
+    text: "text-purple-600",
+    textActive: "text-purple-700",
+    glow: "rgba(184, 168, 216, 0.6)", // Soft lavender
+  },
+  "top-right": {
+    bg: "bg-yellow-100/40",
+    bgActive: "bg-yellow-200/60",
+    bgComplete: "bg-yellow-400",
+    border: "border-yellow-300/50",
+    borderActive: "border-yellow-400",
+    text: "text-yellow-700",
+    textActive: "text-yellow-800",
+    glow: "rgba(232, 196, 104, 0.6)", // Warm gold
+  },
+  "bottom-left": {
+    bg: "bg-blue-100/40",
+    bgActive: "bg-blue-200/60",
+    bgComplete: "bg-blue-400",
+    border: "border-blue-300/50",
+    borderActive: "border-blue-400",
+    text: "text-blue-600",
+    textActive: "text-blue-700",
+    glow: "rgba(140, 184, 216, 0.6)", // Calm sky blue
+  },
+  "bottom-right": {
+    bg: "bg-orange-100/40",
+    bgActive: "bg-orange-200/60",
+    bgComplete: "bg-orange-400",
+    border: "border-orange-300/50",
+    borderActive: "border-orange-400",
+    text: "text-orange-600",
+    textActive: "text-orange-700",
+    glow: "rgba(232, 152, 120, 0.6)", // Muted coral
+  },
+};
+
 export function CornerZone({ zone, label, action, isActive, dwellProgress }: CornerZoneProps) {
   if (!zone) return null;
   
   const Icon = getIcon(action);
   const positionClass = zonePositionMap[zone];
+  const colors = cornerColors[zone];
   const isCompleted = dwellProgress >= 100;
 
   return (
     <motion.div
-      className={`fixed ${positionClass} flex flex-col items-center gap-2 z-10`}
+      className={`fixed ${positionClass} flex flex-col items-center gap-3 z-10`}
       animate={{
-        scale: isActive ? 1.1 : isCompleted ? 1.2 : 1,
-        opacity: isActive ? 0.9 : isCompleted ? 1 : 0.5,
+        scale: isActive ? 1.08 : isCompleted ? 1.15 : 1,
+        opacity: isActive ? 0.95 : isCompleted ? 1 : 0.6,
       }}
-      transition={{ duration: isCompleted ? 0.15 : 0.2 }}
+      transition={{ duration: isCompleted ? 0.15 : 0.2, ease: "easeOut" }}
       data-testid={`zone-${action}`}
     >
       <div className="relative">
-        {/* Progress ring */}
+        {/* Retro progress ring with warm colors */}
         {isActive && dwellProgress > 0 && (
-          <svg className="absolute -inset-2 w-[96px] h-[96px]" style={{ transform: 'rotate(-90deg)' }}>
+          <svg className="absolute -inset-3 w-[108px] h-[108px]" style={{ transform: 'rotate(-90deg)' }}>
             <circle
-              cx="48"
-              cy="48"
-              r="44"
+              cx="54"
+              cy="54"
+              r="50"
               stroke="currentColor"
-              strokeWidth="3"
+              strokeWidth="4"
               fill="none"
-              className="text-primary/30"
+              className={colors.text}
+              opacity="0.25"
             />
             <motion.circle
-              cx="48"
-              cy="48"
-              r="44"
+              cx="54"
+              cy="54"
+              r="50"
               stroke="currentColor"
-              strokeWidth="3"
+              strokeWidth="5"
               fill="none"
-              className="text-primary"
-              initial={{ strokeDashoffset: 276 }}
-              animate={{ strokeDashoffset: 276 - (276 * dwellProgress) / 100 }}
+              className={colors.textActive}
+              initial={{ strokeDashoffset: 314 }}
+              animate={{ strokeDashoffset: 314 - (314 * dwellProgress) / 100 }}
               style={{
-                strokeDasharray: 276,
+                strokeDasharray: 314,
+                strokeLinecap: "round",
               }}
               transition={{ duration: 0.1 }}
             />
           </svg>
         )}
         
-        {/* Icon container */}
+        {/* Icon container - Retro soft rounded */}
         <motion.div
-          className={`w-20 h-20 rounded-2xl flex items-center justify-center border-2 ${
+          className={`w-24 h-24 rounded-3xl flex items-center justify-center border-3 ${
             isCompleted
-              ? 'bg-primary border-primary shadow-xl'
+              ? `${colors.bgComplete} ${colors.borderActive} shadow-2xl`
               : isActive 
-              ? 'bg-primary/20 border-primary shadow-lg' 
-              : 'bg-card/50 border-border backdrop-blur-sm'
+              ? `${colors.bgActive} ${colors.borderActive} shadow-xl` 
+              : `${colors.bg} ${colors.border} backdrop-blur-sm`
           }`}
           animate={{
             boxShadow: isCompleted
-              ? '0 0 40px rgba(59, 130, 246, 0.8)'
+              ? `0 8px 32px ${colors.glow}, 0 0 48px ${colors.glow}`
               : isActive 
-              ? '0 0 30px rgba(59, 130, 246, 0.5)' 
-              : '0 0 0px rgba(0, 0, 0, 0)',
+              ? `0 4px 24px ${colors.glow}` 
+              : '0 2px 8px rgba(43, 24, 16, 0.08)',
             scale: isCompleted ? [1, 1.1, 1] : 1,
           }}
           transition={{
-            scale: isCompleted ? { duration: 0.3, times: [0, 0.5, 1] } : undefined,
+            scale: isCompleted ? { duration: 0.3, times: [0, 0.5, 1], ease: "easeInOut" } : undefined,
+            boxShadow: { duration: 0.2 },
           }}
           data-testid={`zone-icon-${action}`}
         >
-          <Icon className={`w-8 h-8 ${isCompleted ? 'text-primary-foreground' : isActive ? 'text-primary' : 'text-foreground/60'}`} />
+          <Icon 
+            className={`w-10 h-10 ${
+              isCompleted 
+                ? 'text-white' 
+                : isActive 
+                ? colors.textActive 
+                : colors.text + ' opacity-70'
+            }`} 
+            strokeWidth={2.5}
+          />
         </motion.div>
       </div>
       
-      <div className={`text-xs font-semibold uppercase tracking-wide ${
-        isActive ? 'text-primary' : 'text-foreground/60'
+      {/* Retro serif label */}
+      <div className={`text-sm font-serif font-bold tracking-wide ${
+        isActive ? colors.textActive : colors.text + ' opacity-80'
       }`} data-testid={`zone-label-${action}`}>
         {label}
       </div>

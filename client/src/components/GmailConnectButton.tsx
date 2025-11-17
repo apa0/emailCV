@@ -23,16 +23,14 @@ export function GmailConnectButton() {
   };
 
   return (
-    <div className="fixed top-8 right-8 z-40">
-      <Button
-        onClick={handleConnect}
-        disabled={isConnecting}
-        className="px-6 py-3 gap-2"
-        data-testid="button-connect-gmail"
-      >
-        <SiGmail className="w-5 h-5" />
-        {isConnecting ? "Connecting..." : "Connect Gmail"}
-      </Button>
-    </div>
+    <Button
+      onClick={handleConnect}
+      disabled={isConnecting}
+      className="rounded-full px-6 py-3 gap-2 btn-tactile"
+      data-testid="button-connect-gmail"
+    >
+      <SiGmail className="w-5 h-5" />
+      {isConnecting ? "Connecting..." : "Connect Gmail"}
+    </Button>
   );
 }
