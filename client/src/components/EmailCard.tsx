@@ -130,20 +130,6 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
               {message.body || message.snippet}
             </p>
           </div>
-
-          {/* Status Bar */}
-          <div style={{ 
-            padding: '8px', 
-            borderTop: '1px solid #808080',
-            display: 'flex',
-            gap: '8px',
-            justifyContent: 'center',
-            alignItems: 'center',
-            fontSize: '12px',
-            color: '#000000'
-          }}>
-            Give a thumbs up to skip to next email
-          </div>
         </div>
       </div>
     </motion.div>
