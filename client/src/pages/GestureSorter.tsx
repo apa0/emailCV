@@ -120,19 +120,29 @@ export default function GestureSorter() {
 
   const currentMessage = messages?.[currentMessageIndex];
 
-  // Helper function to capitalize first letter
-  function capitalizeFirst(str: string): string {
-    return str.charAt(0).toUpperCase() + str.slice(1);
-  }
+  // Map action codes to user-friendly display labels
+  const actionToLabel: Record<string, string> = {
+    "reply": "Needs reply",
+    "important": "Important keep",
+    "readlater": "Newsletters & read later",
+    "trash": "Trash",
+  };
 
   // Build corner action map from preferences
   // useMemo ensures this doesn't change on every render, preventing dwell timer resets
-  const cornerActionMap = useMemo(() => ({
-    "top-left": { action: preferences?.cornerTopLeft || "reply", label: capitalizeFirst(preferences?.cornerTopLeft || "Needs reply") },
-    "top-right": { action: preferences?.cornerTopRight || "important", label: capitalizeFirst(preferences?.cornerTopRight || "Important keep") },
-    "bottom-left": { action: preferences?.cornerBottomLeft || "readlater", label: capitalizeFirst(preferences?.cornerBottomLeft || "Newsletters & read later") },
-    "bottom-right": { action: preferences?.cornerBottomRight || "trash", label: capitalizeFirst(preferences?.cornerBottomRight || "Trash") },
-  }), [preferences]);
+  const cornerActionMap = useMemo(() => {
+    const topLeftAction = preferences?.cornerTopLeft || "reply";
+    const topRightAction = preferences?.cornerTopRight || "important";
+    const bottomLeftAction = preferences?.cornerBottomLeft || "readlater";
+    const bottomRightAction = preferences?.cornerBottomRight || "trash";
+
+    return {
+      "top-left": { action: topLeftAction, label: actionToLabel[topLeftAction] || topLeftAction },
+      "top-right": { action: topRightAction, label: actionToLabel[topRightAction] || topRightAction },
+      "bottom-left": { action: bottomLeftAction, label: actionToLabel[bottomLeftAction] || bottomLeftAction },
+      "bottom-right": { action: bottomRightAction, label: actionToLabel[bottomRightAction] || bottomRightAction },
+    };
+  }, [preferences]);
 
   const handleDwellComplete = useCallback((corner: NonNullable<CornerZoneType>) => {
     if (!currentMessage || labelMutation.isPending) return;

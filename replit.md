@@ -15,6 +15,19 @@ All six production features are fully implemented and tested:
 5. **Batch Processing Mode** - High-speed email sorting with auto-advance and progress counter
 6. **Statistics Dashboard** - Analytics page with charts showing sorting patterns, productivity metrics, and recent activity
 
+## Recent Changes (November 17, 2024)
+
+**UI/UX Improvements:**
+- **Full-screen Camera Background**: Webcam feed now covers entire viewport as immersive background
+- **Mirrored Motion Tracking**: Hand movements mirror naturally (like looking in a mirror) for intuitive interaction
+- **Fixed Dwell Detection**: Resolved timer reset bug - countdown now works correctly for corner selection
+
+**Updated Corner Categories**:
+- **Top-left**: "Needs reply" → Action queue for recruiters, friends, brand deals, school/work (Gmail label: Reply)
+- **Top-right**: "Important keep" → Bank statements, receipts, tickets, contracts, invoices (Gmail label: IMPORTANT)
+- **Bottom-left**: "Newsletters & read later" → Updates, promos, Substack, YouTube, product updates (Gmail label: Read later)
+- **Bottom-right**: "Trash" → Spam and unwanted newsletters (Gmail trash)
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -46,9 +59,9 @@ Preferred communication style: Simple, everyday language.
 - Gesture detection for thumbs-down undo action
 
 **Detection Zones** (Customizable):
-- Top-left (25% threshold): Default = Important (customizable via settings)
-- Top-right (25% threshold): Default = Reply (customizable via settings)
-- Bottom-left (25% threshold): Default = Unsubscribe (customizable via settings)
+- Top-left (25% threshold): Default = Needs reply (customizable via settings)
+- Top-right (25% threshold): Default = Important keep (customizable via settings)
+- Bottom-left (25% threshold): Default = Newsletters & read later (customizable via settings)
 - Bottom-right (25% threshold): Default = Trash (customizable via settings)
 
 **Rationale**: Browser-based hand tracking eliminates server processing, provides immediate feedback, and maintains user privacy by keeping video data client-side.
