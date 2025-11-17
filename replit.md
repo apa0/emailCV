@@ -2,7 +2,7 @@
 
 ## Overview
 
-GestureMail is a production-ready gesture-controlled Gmail inbox manager using webcam-based hand tracking (MediaPipe Hands library) to sort emails into four customizable categories. Users can customize corner actions with their own Gmail labels, use keyboard shortcuts for accessibility, view expanded email previews, process emails in batch mode, and track sorting statistics. The application features visual card animations, dwell-time detection, thumbs-down undo, and follows Material Design principles. Includes demo mode with mock data when Gmail API scopes are unavailable.
+GestureMail is a production-ready gesture-controlled Gmail inbox manager using webcam-based hand tracking (MediaPipe Hands library) to sort emails into four customizable categories. The application features a complete retro 70s/80s computing aesthetic inspired by Tavus.io, with warm cream backgrounds, vintage serif typography (Libre Baskerville), and tactile pill-shaped buttons. Users can customize corner actions with their own Gmail labels, use keyboard shortcuts for accessibility, view expanded email previews, process emails in batch mode, and track sorting statistics with live updates. Includes demo mode with mock data when Gmail API scopes are unavailable.
 
 ## Production Features
 
@@ -16,6 +16,15 @@ All six production features are fully implemented and tested:
 6. **Statistics Dashboard** - Analytics page with charts showing sorting patterns, productivity metrics, and recent activity
 
 ## Recent Changes (November 17, 2024)
+
+**Retro Design System (Complete Redesign):**
+- **Tavus.io-Inspired Aesthetic**: Complete retro 70s/80s computing nostalgia with warm, organic feel
+- **Color Palette**: Warm cream backgrounds (#FAF8F3), dark brown text (#2B1810), warm sage green accents (#7FA878), muted terracotta for destructive actions
+- **Typography**: Libre Baskerville serif for headings, DM Sans for body text, increased line-height for readability
+- **Tactile Interactions**: Pill-shaped buttons (rounded-full) with warm glow effects, subtle scale transforms on hover
+- **Corner Zones**: Distinct warm colors - lavender (top-left), gold (top-right), sky blue (bottom-left), coral (bottom-right)
+- **Component Updates**: Generous rounded corners (rounded-3xl) on cards, warm shadows, retro progress rings
+- **No Emoji Policy**: All emoji removed from UI per design guidelines - using text and Lucide icons only
 
 **Critical Fixes:**
 - **Per-User Statistics & Preferences**: Fixed major bug where all users shared the same statistics. Now each Gmail account has separate stats and preferences using their email address as user ID
@@ -46,7 +55,7 @@ Preferred communication style: Simple, everyday language.
 - **Routing**: Wouter for client-side routing
 - **State Management**: TanStack Query (React Query) for server state, React hooks for local state
 - **UI Framework**: Radix UI primitives with custom shadcn/ui components
-- **Styling**: Tailwind CSS with custom design tokens following Material Design principles
+- **Styling**: Tailwind CSS with custom retro design tokens inspired by Tavus.io (warm cream backgrounds, vintage serif fonts, tactile pill-shaped buttons)
 - **Animation**: Framer Motion for gesture feedback, card animations, and visual transitions
 
 **Key Design Decisions**:
