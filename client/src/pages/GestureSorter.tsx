@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -120,17 +120,19 @@ export default function GestureSorter() {
 
   const currentMessage = messages?.[currentMessageIndex];
 
-  // Build corner action map from preferences
-  const cornerActionMap = {
-    "top-left": { action: preferences?.cornerTopLeft || "important", label: capitalizeFirst(preferences?.cornerTopLeft || "Important") },
-    "top-right": { action: preferences?.cornerTopRight || "reply", label: capitalizeFirst(preferences?.cornerTopRight || "Reply") },
-    "bottom-left": { action: preferences?.cornerBottomLeft || "unsubscribe", label: capitalizeFirst(preferences?.cornerBottomLeft || "Unsubscribe") },
-    "bottom-right": { action: preferences?.cornerBottomRight || "trash", label: capitalizeFirst(preferences?.cornerBottomRight || "Trash") },
-  };
-
+  // Helper function to capitalize first letter
   function capitalizeFirst(str: string): string {
     return str.charAt(0).toUpperCase() + str.slice(1);
   }
+
+  // Build corner action map from preferences
+  // useMemo ensures this doesn't change on every render, preventing dwell timer resets
+  const cornerActionMap = useMemo(() => ({
+    "top-left": { action: preferences?.cornerTopLeft || "reply", label: capitalizeFirst(preferences?.cornerTopLeft || "Needs reply") },
+    "top-right": { action: preferences?.cornerTopRight || "important", label: capitalizeFirst(preferences?.cornerTopRight || "Important keep") },
+    "bottom-left": { action: preferences?.cornerBottomLeft || "readlater", label: capitalizeFirst(preferences?.cornerBottomLeft || "Newsletters & read later") },
+    "bottom-right": { action: preferences?.cornerBottomRight || "trash", label: capitalizeFirst(preferences?.cornerBottomRight || "Trash") },
+  }), [preferences]);
 
   const handleDwellComplete = useCallback((corner: NonNullable<CornerZoneType>) => {
     if (!currentMessage || labelMutation.isPending) return;
