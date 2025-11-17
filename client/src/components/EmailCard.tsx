@@ -1,9 +1,4 @@
 import { useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { ChevronRight, ChevronDown, ChevronUp } from "lucide-react";
 import { type GmailMessage } from "@shared/schema";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -62,89 +57,147 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
         duration: animateToCorner ? 0.65 : 0.4, 
         ease: animateToCorner ? "easeInOut" : "easeOut" 
       }}
-      className="w-full max-w-[560px]"
+      className="w-full max-w-[640px]"
       data-testid="email-card"
     >
-      <Card className="p-8 shadow-2xl border-[3px] border-card-border rounded-3xl bg-card/95 backdrop-blur-sm">
-        <div className="flex items-start gap-5 mb-6">
-          {/* Retro circular avatar - larger */}
-          <Avatar className="w-16 h-16 border-3 border-primary/20">
-            <AvatarFallback className="bg-primary text-primary-foreground font-semibold text-lg">
-              {getInitials(message.sender)}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1 min-w-0">
-            <div className="font-medium text-lg text-foreground mb-1" data-testid="email-sender">
-              {message.sender}
-            </div>
-            <div className="text-sm text-muted-foreground font-medium" data-testid="email-timestamp">
-              {formatDate(message.timestamp)}
-            </div>
+      {/* Windows 98 Browser Window */}
+      <div className="window" style={{ width: '100%' }}>
+        {/* Title Bar */}
+        <div className="title-bar">
+          <div className="title-bar-text">Microsoft Internet Explorer - {message.subject}</div>
+          <div className="title-bar-controls">
+            <button aria-label="Minimize"></button>
+            <button aria-label="Maximize"></button>
+            <button aria-label="Close"></button>
           </div>
         </div>
-        
-        {/* Condensed light serif subject line */}
-        <h2 className="text-2xl font-condensed-light text-foreground mb-5 line-clamp-2 leading-snug" data-testid="email-subject">
-          {message.subject}
-        </h2>
-        
-        {!isExpanded ? (
-          <p className="text-base text-foreground/85 line-clamp-4 leading-relaxed" data-testid="email-snippet">
-            {message.snippet}
-          </p>
-        ) : (
-          <ScrollArea className="h-[320px] pr-4">
-            <AnimatePresence>
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="text-base text-foreground/85 leading-relaxed whitespace-pre-wrap"
-                data-testid="email-full-content"
-              >
-                {message.snippet}
-                {"\n\n"}
-                <span className="text-muted-foreground italic font-serif">
-                  (Full email content would appear here when Gmail API has proper scopes)
-                </span>
-              </motion.div>
-            </AnimatePresence>
-          </ScrollArea>
-        )}
 
-        {/* Retro pill-shaped buttons */}
-        <div className="flex items-center justify-center gap-3 mt-7">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="rounded-full px-6 btn-tactile"
-            data-testid="button-expand"
-          >
-            {isExpanded ? (
-              <>
-                <ChevronUp className="w-4 h-4 mr-2" />
-                Show less
-              </>
+        {/* Menu Bar */}
+        <div className="window-body" style={{ margin: 0, padding: 0 }}>
+          <menu role="tablist" style={{ margin: 0 }}>
+            <li role="tab">File</li>
+            <li role="tab">Edit</li>
+            <li role="tab">View</li>
+            <li role="tab">Favorites</li>
+            <li role="tab">Help</li>
+          </menu>
+
+          {/* Toolbar */}
+          <div style={{ padding: '4px', borderBottom: '1px solid #808080', display: 'flex', gap: '4px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <button style={{ minWidth: 'auto' }}>Back</button>
+            <button style={{ minWidth: 'auto' }}>Forward</button>
+            <button style={{ minWidth: 'auto' }}>Stop</button>
+            <button style={{ minWidth: 'auto' }}>Refresh</button>
+            <button style={{ minWidth: 'auto' }}>Home</button>
+            <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '4px', minWidth: '200px' }}>
+              <span style={{ fontSize: '12px' }}>Address:</span>
+              <input 
+                type="text" 
+                value={`mailto:${message.sender}`} 
+                readOnly 
+                style={{ flex: 1, minWidth: '100px' }}
+              />
+            </div>
+          </div>
+
+          {/* Email Content Area */}
+          <div style={{ padding: '16px', minHeight: '300px', maxHeight: '400px', overflow: 'auto', background: 'white' }}>
+            {/* Email Header */}
+            <div style={{ borderBottom: '2px solid #000080', paddingBottom: '12px', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                <div style={{ 
+                  width: '48px', 
+                  height: '48px', 
+                  background: '#000080', 
+                  color: 'white', 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'center',
+                  fontWeight: 'bold',
+                  fontSize: '18px'
+                }}>
+                  {getInitials(message.sender)}
+                </div>
+                <div>
+                  <div style={{ fontWeight: 'bold', fontSize: '14px' }} data-testid="email-sender">
+                    From: {message.sender}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#666' }} data-testid="email-timestamp">
+                    Date: {formatDate(message.timestamp)}
+                  </div>
+                </div>
+              </div>
+              
+              <h2 style={{ 
+                fontSize: '16px', 
+                fontWeight: 'bold', 
+                margin: '8px 0 0 0',
+                color: '#000080'
+              }} data-testid="email-subject">
+                Subject: {message.subject}
+              </h2>
+            </div>
+
+            {/* Email Body */}
+            {!isExpanded ? (
+              <p style={{ 
+                fontSize: '14px', 
+                lineHeight: '1.6', 
+                margin: 0,
+                overflow: 'hidden',
+                display: '-webkit-box',
+                WebkitLineClamp: 6,
+                WebkitBoxOrient: 'vertical'
+              }} data-testid="email-snippet">
+                {message.snippet}
+              </p>
             ) : (
-              <>
-                <ChevronDown className="w-4 h-4 mr-2" />
-                Show more
-              </>
+              <AnimatePresence>
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  style={{ 
+                    fontSize: '14px', 
+                    lineHeight: '1.6',
+                    whiteSpace: 'pre-wrap'
+                  }}
+                  data-testid="email-full-content"
+                >
+                  {message.snippet}
+                  {"\n\n"}
+                  <span style={{ color: '#666', fontStyle: 'italic' }}>
+                    (Full email content would appear here when Gmail API has proper scopes)
+                  </span>
+                </motion.div>
+              </AnimatePresence>
             )}
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={onSkip}
-            className="rounded-full h-10 w-10 btn-tactile"
-            data-testid="button-skip"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </Button>
+          </div>
+
+          {/* Status Bar / Action Buttons */}
+          <div style={{ 
+            padding: '8px', 
+            borderTop: '1px solid #808080',
+            display: 'flex',
+            gap: '8px',
+            justifyContent: 'center',
+            alignItems: 'center'
+          }}>
+            <button 
+              onClick={() => setIsExpanded(!isExpanded)}
+              data-testid="button-expand"
+            >
+              {isExpanded ? '▲ Show less' : '▼ Show more'}
+            </button>
+            <button 
+              onClick={onSkip}
+              data-testid="button-skip"
+            >
+              Next Email ►
+            </button>
+          </div>
         </div>
-      </Card>
+      </div>
     </motion.div>
   );
 }

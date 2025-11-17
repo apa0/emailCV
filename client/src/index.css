@@ -1,28 +1,29 @@
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@300;400;500&display=swap');
+/* Windows 98 Theme */
+@import url('https://unpkg.com/98.css');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE - RETRO TAVUS-INSPIRED */
+/* WINDOWS 98 THEME */
 :root {
-  --button-outline: rgba(43, 24, 16, .10);
-  --badge-outline: rgba(43, 24, 16, .05);
+  --button-outline: rgba(0, 0, 0, .10);
+  --badge-outline: rgba(0, 0, 0, .05);
   --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(43, 24, 16, .03);
-  --elevate-2: rgba(43, 24, 16, .08);
+  --elevate-1: rgba(0, 0, 0, .03);
+  --elevate-2: rgba(0, 0, 0, .08);
   
-  /* Retro Warm Cream Backgrounds */
-  --background: 37 32% 97%;  /* Warm cream #FAF8F3 */
-  --foreground: 24 36% 12%;  /* Rich dark brown #2B1810 */
+  /* Windows 98 Teal Desktop */
+  --background: 180 100% 42%;  /* Teal #008080 */
+  --foreground: 0 0% 0%;  /* Black text */
   
-  /* Borders - Warm and Subtle */
-  --border: 30 20% 90%;  /* Warm light brown border */
+  /* Windows 98 Gray Borders */
+  --border: 0 0% 75%;  /* Silver/Gray */
   
-  /* Cards - Soft White with Warm Undertone */
-  --card: 45 67% 99%;  /* Soft white #FFFDF7 */
-  --card-foreground: 24 36% 12%;
-  --card-border: 37 19% 93%;  /* Warm card border */
+  /* Windows 98 Window Background */
+  --card: 0 0% 75%;  /* Silver/Gray #C0C0C0 */
+  --card-foreground: 0 0% 0%;  /* Black */
+  --card-border: 0 0% 50%;  /* Darker gray */
   
   /* Sidebar - Not used but matching theme */
   --sidebar: 37 32% 96%;
