@@ -85,7 +85,7 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
           </div>
 
           {/* Email Content Area */}
-          <div style={{ padding: '16px', minHeight: '300px', maxHeight: '400px', overflow: 'auto', background: 'white' }}>
+          <div style={{ padding: '16px', minHeight: '150px', maxHeight: '200px', overflow: 'auto', background: 'white' }}>
             {/* Email Header */}
             <div style={{ borderBottom: '2px solid #000080', paddingBottom: '12px', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
