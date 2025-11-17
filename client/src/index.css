@@ -14,83 +14,83 @@
   --elevate-2: rgba(0, 0, 0, .08);
   
   /* Windows 98 Teal Desktop */
-  --background: 180 100% 42%;  /* Teal #008080 */
+  --background: 180 100% 25%;  /* Teal #008080 */
   --foreground: 0 0% 0%;  /* Black text */
   
   /* Windows 98 Gray Borders */
-  --border: 0 0% 75%;  /* Silver/Gray */
+  --border: 0 0% 50%;  /* Gray */
   
   /* Windows 98 Window Background */
   --card: 0 0% 75%;  /* Silver/Gray #C0C0C0 */
   --card-foreground: 0 0% 0%;  /* Black */
   --card-border: 0 0% 50%;  /* Darker gray */
   
-  /* Sidebar - Not used but matching theme */
-  --sidebar: 37 32% 96%;
-  --sidebar-foreground: 24 36% 12%;
-  --sidebar-border: 30 20% 90%;
-  --sidebar-primary: 135 20% 57%;  /* Warm sage green */
+  /* Sidebar */
+  --sidebar: 0 0% 75%;
+  --sidebar-foreground: 0 0% 0%;
+  --sidebar-border: 0 0% 50%;
+  --sidebar-primary: 240 100% 25%;  /* Navy blue */
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 37 32% 94%;
-  --sidebar-accent-foreground: 24 36% 12%;
-  --sidebar-ring: 135 20% 57%;
+  --sidebar-accent: 0 0% 80%;
+  --sidebar-accent-foreground: 0 0% 0%;
+  --sidebar-ring: 240 100% 25%;
   
   /* Popovers */
-  --popover: 37 32% 96%;
-  --popover-foreground: 24 36% 12%;
-  --popover-border: 30 20% 88%;
+  --popover: 0 0% 75%;
+  --popover-foreground: 0 0% 0%;
+  --popover-border: 0 0% 50%;
   
-  /* Primary - Warm Sage Green */
-  --primary: 135 20% 57%;  /* Warm sage green #7FA878 */
+  /* Primary - Windows Blue */
+  --primary: 240 100% 25%;  /* Navy blue #000080 */
   --primary-foreground: 0 0% 100%;
   
-  /* Secondary - Medium Warm Brown */
-  --secondary: 26 24% 42%;  /* Medium warm brown #5C4033 */
-  --secondary-foreground: 0 0% 100%;
+  /* Secondary - Gray */
+  --secondary: 0 0% 60%;  /* Medium gray */
+  --secondary-foreground: 0 0% 0%;
   
-  /* Muted - Soft Brown */
-  --muted: 30 20% 88%;  /* Light muted background */
-  --muted-foreground: 30 22% 45%;  /* Soft brown #8B7355 */
+  /* Muted - Light Gray */
+  --muted: 0 0% 85%;
+  --muted-foreground: 0 0% 30%;
   
-  /* Accent - Light Peach/Pink */
-  --accent: 37 100% 95%;  /* Light peach #FFF5E6 */
-  --accent-foreground: 24 36% 12%;
+  /* Accent - Light Gray */
+  --accent: 0 0% 85%;
+  --accent-foreground: 0 0% 0%;
   
-  /* Destructive - Muted Terracotta */
-  --destructive: 11 62% 60%;  /* Muted terracotta #D87C5C */
+  /* Destructive - Red */
+  --destructive: 0 100% 50%;  /* Red */
   --destructive-foreground: 0 0% 100%;
   
   /* Input */
-  --input: 30 20% 82%;
+  --input: 0 0% 95%;
   
-  /* Ring - Warm Sage Green */
-  --ring: 135 20% 57%;
+  /* Ring - Windows Blue */
+  --ring: 240 100% 25%;
   
-  /* Chart Colors - Retro Warm Palette */
-  --chart-1: 135 20% 52%;  /* Warm green */
-  --chart-2: 260 42% 68%;  /* Soft lavender */
-  --chart-3: 205 56% 62%;  /* Calm sky blue */
-  --chart-4: 39 95% 63%;  /* Warm gold */
-  --chart-5: 11 72% 65%;  /* Warm coral */
+  /* Chart Colors - Windows 98 Palette */
+  --chart-1: 240 100% 25%;  /* Navy blue */
+  --chart-2: 0 0% 60%;  /* Gray */
+  --chart-3: 0 0% 40%;  /* Dark gray */
+  --chart-4: 240 100% 40%;  /* Brighter blue */
+  --chart-5: 0 0% 70%;  /* Light gray */
   
-  /* Fonts - Modern Typography */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
-  --font-serif: 'EB Garamond', Georgia, serif;
-  --font-serif-condensed: 'EB Garamond', Georgia, serif;
+  /* Fonts - Windows 98 System Fonts */
+  --font-sans: 'MS Sans Serif', Arial, sans-serif;
+  --font-serif: 'MS Sans Serif', Arial, sans-serif;
+  --font-serif-condensed: 'MS Sans Serif', Arial, sans-serif;
   --font-mono: 'Courier New', Courier, monospace;
   
-  /* Radius - Generous Organic Shapes */
-  --radius: 1.5rem;  /* 24px - much more rounded */
+  /* Radius - Windows 98 Sharp Corners */
+  --radius: 0rem;  /* No rounding for Win98 */
   
-  /* Shadows - Warm, Not Gray */
-  --shadow-2xs: 0px 2px 0px 0px hsl(24 36% 12% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(24 36% 12% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(24 36% 12% / 0.00), 0px 1px 2px -1px hsl(24 36% 12% / 0.05);
-  --shadow: 0px 2px 0px 0px hsl(24 36% 12% / 0.00), 0px 1px 2px -1px hsl(24 36% 12% / 0.08);
-  --shadow-md: 0px 2px 0px 0px hsl(24 36% 12% / 0.00), 0px 2px 4px -1px hsl(24 36% 12% / 0.10);
-  --shadow-lg: 0px 4px 8px -2px hsl(24 36% 12% / 0.08), 0px 2px 4px -1px hsl(24 36% 12% / 0.04);
-  --shadow-xl: 0px 8px 16px -4px hsl(24 36% 12% / 0.10), 0px 4px 8px -2px hsl(24 36% 12% / 0.06);
-  --shadow-2xl: 0px 24px 48px -12px hsl(24 36% 12% / 0.12);
+  /* Shadows - Windows 98 Gray Shadows */
+  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.05);
+  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.08);
+  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.10);
+  --shadow-lg: 0px 4px 8px -2px hsl(0 0% 0% / 0.08), 0px 2px 4px -1px hsl(0 0% 0% / 0.04);
+  --shadow-xl: 0px 8px 16px -4px hsl(0 0% 0% / 0.10), 0px 4px 8px -2px hsl(0 0% 0% / 0.06);
+  --shadow-2xl: 0px 24px 48px -12px hsl(0 0% 0% / 0.12);
   
   --tracking-normal: 0em;
   --spacing: 0.25rem;
@@ -124,7 +124,7 @@
   --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
-/* DARK MODE - Warmer Dark Tones */
+/* DARK MODE - Windows 98 Style (Darker Grays) */
 .dark {
   --button-outline: rgba(255,255,255, .10);
   --badge-outline: rgba(255,255,255, .05);
@@ -132,62 +132,62 @@
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
   
-  /* Dark Warm Browns Instead of Cool Grays */
-  --background: 24 28% 8%;  /* Warm dark brown */
-  --foreground: 37 32% 95%;  /* Warm cream text */
+  /* Windows 98 Dark Grays */
+  --background: 0 0% 20%;  /* Dark gray */
+  --foreground: 0 0% 95%;  /* Light gray text */
   
-  --border: 24 20% 16%;
+  --border: 0 0% 35%;
   
-  --card: 24 24% 10%;
-  --card-foreground: 37 32% 95%;
-  --card-border: 24 20% 14%;
+  --card: 0 0% 25%;  /* Dark gray card */
+  --card-foreground: 0 0% 95%;
+  --card-border: 0 0% 35%;
   
-  --sidebar: 24 24% 12%;
-  --sidebar-foreground: 37 32% 95%;
-  --sidebar-border: 24 20% 16%;
-  --sidebar-primary: 135 20% 57%;
+  --sidebar: 0 0% 20%;
+  --sidebar-foreground: 0 0% 95%;
+  --sidebar-border: 0 0% 35%;
+  --sidebar-primary: 240 100% 40%;  /* Brighter blue for dark mode */
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 24 20% 18%;
-  --sidebar-accent-foreground: 37 32% 95%;
-  --sidebar-ring: 135 20% 57%;
+  --sidebar-accent: 0 0% 30%;
+  --sidebar-accent-foreground: 0 0% 95%;
+  --sidebar-ring: 240 100% 40%;
   
-  --popover: 24 24% 14%;
-  --popover-foreground: 37 32% 95%;
-  --popover-border: 24 20% 18%;
+  --popover: 0 0% 25%;
+  --popover-foreground: 0 0% 95%;
+  --popover-border: 0 0% 35%;
   
-  --primary: 135 20% 57%;
+  --primary: 240 100% 40%;  /* Brighter blue */
   --primary-foreground: 0 0% 100%;
   
-  --secondary: 24 20% 20%;
-  --secondary-foreground: 37 32% 95%;
+  --secondary: 0 0% 35%;
+  --secondary-foreground: 0 0% 95%;
   
-  --muted: 24 20% 18%;
-  --muted-foreground: 30 22% 60%;
+  --muted: 0 0% 30%;
+  --muted-foreground: 0 0% 70%;
   
-  --accent: 24 20% 18%;
-  --accent-foreground: 37 32% 95%;
+  --accent: 0 0% 30%;
+  --accent-foreground: 0 0% 95%;
   
-  --destructive: 11 62% 60%;
+  --destructive: 0 100% 50%;  /* Red */
   --destructive-foreground: 0 0% 100%;
   
-  --input: 24 20% 24%;
+  --input: 0 0% 30%;
   
-  --ring: 135 20% 57%;
+  --ring: 240 100% 40%;
   
-  --chart-1: 135 20% 65%;
-  --chart-2: 260 42% 75%;
-  --chart-3: 205 56% 72%;
-  --chart-4: 39 95% 70%;
-  --chart-5: 11 72% 72%;
+  --chart-1: 240 100% 40%;  /* Blue */
+  --chart-2: 0 0% 60%;  /* Gray */
+  --chart-3: 0 0% 70%;  /* Light gray */
+  --chart-4: 240 100% 50%;  /* Brighter blue */
+  --chart-5: 0 0% 50%;  /* Medium gray */
   
-  --shadow-2xs: 0px 2px 0px 0px hsl(24 28% 0% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(24 28% 0% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(24 28% 0% / 0.00), 0px 1px 2px -1px hsl(24 28% 0% / 0.05);
-  --shadow: 0px 2px 0px 0px hsl(24 28% 0% / 0.00), 0px 1px 2px -1px hsl(24 28% 0% / 0.08);
-  --shadow-md: 0px 2px 0px 0px hsl(24 28% 0% / 0.00), 0px 2px 4px -1px hsl(24 28% 0% / 0.10);
-  --shadow-lg: 0px 4px 8px -2px hsl(24 28% 0% / 0.08), 0px 2px 4px -1px hsl(24 28% 0% / 0.04);
-  --shadow-xl: 0px 8px 16px -4px hsl(24 28% 0% / 0.10), 0px 4px 8px -2px hsl(24 28% 0% / 0.06);
-  --shadow-2xl: 0px 24px 48px -12px hsl(24 28% 0% / 0.12);
+  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.05);
+  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.08);
+  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.10);
+  --shadow-lg: 0px 4px 8px -2px hsl(0 0% 0% / 0.08), 0px 2px 4px -1px hsl(0 0% 0% / 0.04);
+  --shadow-xl: 0px 8px 16px -4px hsl(0 0% 0% / 0.10), 0px 4px 8px -2px hsl(0 0% 0% / 0.06);
+  --shadow-2xl: 0px 24px 48px -12px hsl(0 0% 0% / 0.12);
 
   /* Fallback for older browsers */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
@@ -224,18 +224,9 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
-  }
-  
-  /* Modern Typography - Light serif for headings */
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-serif font-light;
-  }
-  
-  /* Light serif for all buttons */
-  button {
-    font-family: 'EB Garamond', Georgia, serif;
-    font-weight: 300;
+    font-family: 'MS Sans Serif', Arial, sans-serif;
+    background: #008080;
+    color: #000000;
   }
 }
 
