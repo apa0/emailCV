@@ -11,6 +11,12 @@ export function useDwellDetection(
   const dwellTimerRef = useRef<number | null>(null);
   const startTimeRef = useRef<number | null>(null);
   const lastCornerRef = useRef<CornerZone>(null);
+  const callbackRef = useRef(onDwellComplete);
+
+  // Keep callback ref up to date
+  useEffect(() => {
+    callbackRef.current = onDwellComplete;
+  }, [onDwellComplete]);
 
   useEffect(() => {
     // If corner changed, reset
@@ -37,7 +43,7 @@ export function useDwellDetection(
         setDwellProgress(progress);
 
         if (progress >= 100) {
-          onDwellComplete(activeCorner);
+          callbackRef.current(activeCorner);
           setDwellProgress(0);
           startTimeRef.current = null;
           dwellTimerRef.current = null;
@@ -62,7 +68,7 @@ export function useDwellDetection(
         cancelAnimationFrame(dwellTimerRef.current);
       }
     };
-  }, [activeCorner, onDwellComplete]);
+  }, [activeCorner]);
 
   return dwellProgress;
 }
