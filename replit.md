@@ -2,7 +2,18 @@
 
 ## Overview
 
-GestureMail is a single-page web application that enables users to sort Gmail messages using hand gestures detected via webcam. The application uses MediaPipe Hands for real-time hand tracking and maps hand positions to four corner zones representing different email sorting actions (Important, Reply, Unsubscribe, Trash). Users can also undo actions using a thumbs-down gesture. The application includes a demo mode with mock data when proper Gmail API scopes are unavailable.
+GestureMail is a production-ready gesture-controlled Gmail inbox manager using webcam-based hand tracking (MediaPipe Hands library) to sort emails into four customizable categories. Users can customize corner actions with their own Gmail labels, use keyboard shortcuts for accessibility, view expanded email previews, process emails in batch mode, and track sorting statistics. The application features visual card animations, dwell-time detection, thumbs-down undo, and follows Material Design principles. Includes demo mode with mock data when Gmail API scopes are unavailable.
+
+## Production Features
+
+All six production features are fully implemented and tested:
+
+1. **Database Schema & Storage** - PostgreSQL tables for user preferences (corner category customization) and sorting statistics (action tracking with timestamps)
+2. **Customizable Corner Categories** - Users can select any Gmail label for each corner zone via settings dialog
+3. **Keyboard Shortcuts** - Complete keyboard support (1-4 for corners, S for skip, U for undo, ? for help)
+4. **Email Preview Expansion** - Expand/collapse functionality to view full email content before sorting
+5. **Batch Processing Mode** - High-speed email sorting with auto-advance and progress counter
+6. **Statistics Dashboard** - Analytics page with charts showing sorting patterns, productivity metrics, and recent activity
 
 ## User Preferences
 
@@ -34,11 +45,11 @@ Preferred communication style: Simple, everyday language.
 - Normalized coordinates (0-1) mapped to viewport
 - Gesture detection for thumbs-down undo action
 
-**Detection Zones**:
-- Top-left (25% threshold): Important
-- Top-right (25% threshold): Reply  
-- Bottom-left (25% threshold): Unsubscribe
-- Bottom-right (25% threshold): Trash
+**Detection Zones** (Customizable):
+- Top-left (25% threshold): Default = Important (customizable via settings)
+- Top-right (25% threshold): Default = Reply (customizable via settings)
+- Bottom-left (25% threshold): Default = Unsubscribe (customizable via settings)
+- Bottom-right (25% threshold): Default = Trash (customizable via settings)
 
 **Rationale**: Browser-based hand tracking eliminates server processing, provides immediate feedback, and maintains user privacy by keeping video data client-side.
 
@@ -52,8 +63,13 @@ Preferred communication style: Simple, everyday language.
 **API Endpoints**:
 - `GET /api/gmail/status` - Check Gmail connection status
 - `GET /api/gmail/messages` - Fetch inbox messages with automatic fallback to demo mode
-- `POST /api/gmail/label` - Apply labels/actions to messages
+- `GET /api/gmail/labels` - Fetch available Gmail labels for customization
+- `POST /api/gmail/label` - Apply labels/actions to messages and record statistics
 - `POST /api/gmail/undo` - Reverse last action
+- `GET /api/preferences` - Get user preferences for corner customization
+- `POST /api/preferences` - Save user preferences for corner customization
+- `GET /api/stats` - Get sorting statistics history
+- `GET /api/statistics/summary` - Get statistics summary (total, by action, by corner)
 
 **Rationale**: Minimal backend footprint with server only handling Gmail API calls and authentication. Client handles all gesture processing and UI logic.
 

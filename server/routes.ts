@@ -452,6 +452,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // GET /api/stats - Get sorting statistics (alias for /api/statistics)
+  app.get("/api/stats", async (req, res) => {
+    try {
+      const userId = "default"; // In future, get from auth session
+      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
+      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+      
+      const stats = await storage.getSortingStatistics(userId, startDate, endDate);
+      res.json(stats);
+    } catch (error: any) {
+      console.error("Error fetching statistics:", error);
+      res.status(500).json({ error: "Failed to fetch statistics", message: error.message });
+    }
+  });
+
   // GET /api/statistics - Get sorting statistics
   app.get("/api/statistics", async (req, res) => {
     try {
