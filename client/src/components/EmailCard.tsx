@@ -1,13 +1,93 @@
 import { type GmailMessage } from "@shared/schema";
 import { motion } from "framer-motion";
+import { useRef, useEffect } from "react";
+
+interface HandPosition {
+  x: number;
+  y: number;
+  confidence: number;
+}
 
 interface EmailCardProps {
   message: GmailMessage;
   onSkip: () => void;
   animateToCorner?: "top-left" | "top-right" | "bottom-left" | "bottom-right" | null;
+  handPosition?: HandPosition | null;
 }
 
-export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) {
+export function EmailCard({ message, onSkip, animateToCorner, handPosition }: EmailCardProps) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const prevHandYRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const lastUpdateTimeRef = useRef<number>(0);
+
+  // Handle gesture-based scrolling with throttling and damping
+  useEffect(() => {
+    // Cancel any pending animation frame
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+
+    // Clear previous position if hand is not detected or confidence is low
+    if (!handPosition || handPosition.confidence < 0.6 || !contentRef.current) {
+      prevHandYRef.current = null;
+      return;
+    }
+
+    const content = contentRef.current;
+    const rect = content.getBoundingClientRect();
+    
+    // Convert normalized coordinates to screen coordinates
+    const handX = handPosition.x * window.innerWidth;
+    const handY = handPosition.y * window.innerHeight;
+    
+    // Check if hand is over the email content area
+    const isOverContent = 
+      handX >= rect.left && 
+      handX <= rect.right && 
+      handY >= rect.top && 
+      handY <= rect.bottom;
+
+    if (!isOverContent) {
+      prevHandYRef.current = null;
+      return;
+    }
+
+    // Throttle scroll updates to avoid layout thrash
+    rafRef.current = requestAnimationFrame(() => {
+      const now = performance.now();
+      const timeDelta = now - lastUpdateTimeRef.current;
+      
+      // Throttle to ~60fps
+      if (timeDelta < 16) {
+        return;
+      }
+      
+      lastUpdateTimeRef.current = now;
+
+      if (prevHandYRef.current !== null && contentRef.current) {
+        // Calculate scroll delta (inverted for natural scrolling)
+        const normalizedDelta = handPosition.y - prevHandYRef.current;
+        const pixelDelta = normalizedDelta * window.innerHeight;
+        
+        // Clamp scroll speed to prevent jumps (max 50px per frame)
+        const clampedDelta = Math.max(-50, Math.min(50, pixelDelta));
+        
+        // Apply damping for smoother scrolling (multiply by 1.5 for responsive feel)
+        contentRef.current.scrollTop -= clampedDelta * 1.5;
+      }
+      
+      prevHandYRef.current = handPosition.y;
+    });
+
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, [handPosition]);
+
 
   const getInitials = (name: string) => {
     const parts = name.split(" ");
@@ -83,7 +163,7 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
           </div>
 
           {/* Email Content Area */}
-          <div style={{ padding: '16px', minHeight: '150px', maxHeight: '200px', overflow: 'auto', background: 'white' }}>
+          <div ref={contentRef} style={{ padding: '16px', minHeight: '150px', maxHeight: '200px', overflow: 'auto', background: 'white' }}>
             {/* Email Header */}
             <div style={{ borderBottom: '2px solid #000080', paddingBottom: '12px', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
@@ -129,6 +209,23 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
             }} data-testid="email-body">
               {message.body || message.snippet}
             </p>
+          </div>
+
+          {/* Status Bar / Action Buttons */}
+          <div style={{ 
+            padding: '8px', 
+            borderTop: '1px solid #808080',
+            display: 'flex',
+            gap: '8px',
+            justifyContent: 'center',
+            alignItems: 'center'
+          }}>
+            <button 
+              onClick={onSkip}
+              data-testid="button-skip"
+            >
+              Next Email ►
+            </button>
           </div>
         </div>
       </div>

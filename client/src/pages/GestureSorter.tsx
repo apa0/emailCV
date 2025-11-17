@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -255,23 +255,6 @@ export default function GestureSorter() {
     }
   }, [gesture, lastSortedMessage, undoMutation]);
 
-  // Handle thumbs up gesture to skip to next email
-  const gestureDebounceRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (gesture.type === "thumbs_up" && gesture.confidence > 0.8 && currentMessage) {
-      // Debounce to prevent multiple skips from single gesture
-      if (gestureDebounceRef.current === "thumbs_up") return;
-      
-      gestureDebounceRef.current = "thumbs_up";
-      handleSkip();
-      
-      // Reset debounce after delay
-      setTimeout(() => {
-        gestureDebounceRef.current = null;
-      }, 1000);
-    }
-  }, [gesture, currentMessage, handleSkip]);
-
   // Show loading state overlay
   const showLoading = messagesLoading && !messages;
   const showEmptyState = !messagesLoading && (!messages || messages.length === 0);
@@ -331,6 +314,7 @@ export default function GestureSorter() {
               message={currentMessage}
               onSkip={handleSkip}
               animateToCorner={animatingToCorner}
+              handPosition={handPosition}
             />
           </div>
         </div>
