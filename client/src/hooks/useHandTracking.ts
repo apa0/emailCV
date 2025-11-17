@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { Hands, Results } from "@mediapipe/hands";
-import { Camera } from "@mediapipe/camera_utils";
+import { FilesetResolver, HandLandmarker, HandLandmarkerResult } from "@mediapipe/tasks-vision";
 import { type HandPosition, type GestureType, type CornerZone } from "@shared/schema";
 
 export interface HandLandmark {
@@ -14,8 +13,8 @@ export function useHandTracking(videoElement: HTMLVideoElement | null) {
   const [handLandmarks, setHandLandmarks] = useState<HandLandmark[] | null>(null);
   const [gesture, setGesture] = useState<GestureType>({ type: null, confidence: 0 });
   const [activeCorner, setActiveCorner] = useState<CornerZone>(null);
-  const handsRef = useRef<Hands | null>(null);
-  const cameraRef = useRef<Camera | null>(null);
+  const handLandmarkerRef = useRef<HandLandmarker | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
 
   const detectCornerZone = useCallback((x: number, y: number): CornerZone => {
     const threshold = 0.25; // 25% of screen from edges
@@ -47,12 +46,12 @@ export function useHandTracking(videoElement: HTMLVideoElement | null) {
     return thumbPointingDown && fingersCurled;
   }, []);
 
-  const onResults = useCallback((results: Results) => {
-    if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-      const landmarks = results.multiHandLandmarks[0];
+  const processResults = useCallback((results: HandLandmarkerResult) => {
+    if (results.landmarks && results.landmarks.length > 0) {
+      const landmarks = results.landmarks[0];
       
       // Mirror all landmarks for natural interaction
-      const mirroredLandmarks: HandLandmark[] = landmarks.map((lm: any) => ({
+      const mirroredLandmarks: HandLandmark[] = landmarks.map((lm) => ({
         x: 1 - lm.x, // Mirror x-coordinate
         y: lm.y,
         z: lm.z,
@@ -92,44 +91,67 @@ export function useHandTracking(videoElement: HTMLVideoElement | null) {
   useEffect(() => {
     if (!videoElement) return;
 
-    const hands = new Hands({
-      locateFile: (file) => {
-        return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
-      },
-    });
+    let isActive = true;
 
-    hands.setOptions({
-      maxNumHands: 1,
-      modelComplexity: 1,
-      minDetectionConfidence: 0.7,
-      minTrackingConfidence: 0.7,
-    });
+    async function initializeHandLandmarker() {
+      try {
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
+        );
+        
+        const handLandmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numHands: 1,
+          minHandDetectionConfidence: 0.7,
+          minHandPresenceConfidence: 0.7,
+          minTrackingConfidence: 0.7
+        });
 
-    hands.onResults(onResults);
-    handsRef.current = hands;
+        handLandmarkerRef.current = handLandmarker;
 
-    const camera = new Camera(videoElement, {
-      onFrame: async () => {
-        if (handsRef.current) {
-          await handsRef.current.send({ image: videoElement });
-        }
-      },
-      width: 640,
-      height: 480,
-    });
+        let lastVideoTime = -1;
+        
+        const detectHands = () => {
+          if (!isActive || !videoElement || !handLandmarkerRef.current) return;
 
-    camera.start();
-    cameraRef.current = camera;
+          const currentTime = videoElement.currentTime;
+          
+          if (currentTime !== lastVideoTime) {
+            lastVideoTime = currentTime;
+            
+            const results = handLandmarkerRef.current.detectForVideo(
+              videoElement,
+              performance.now()
+            );
+            
+            processResults(results);
+          }
+
+          animationFrameRef.current = requestAnimationFrame(detectHands);
+        };
+
+        detectHands();
+      } catch (error) {
+        console.error("Error initializing hand landmarker:", error);
+      }
+    }
+
+    initializeHandLandmarker();
 
     return () => {
-      if (cameraRef.current) {
-        cameraRef.current.stop();
+      isActive = false;
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
       }
-      if (handsRef.current) {
-        handsRef.current.close();
+      if (handLandmarkerRef.current) {
+        handLandmarkerRef.current.close();
       }
     };
-  }, [videoElement, onResults]);
+  }, [videoElement, processResults]);
 
   return {
     handPosition,
