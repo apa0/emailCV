@@ -131,21 +131,18 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
             </p>
           </div>
 
-          {/* Status Bar / Action Buttons */}
+          {/* Status Bar */}
           <div style={{ 
             padding: '8px', 
             borderTop: '1px solid #808080',
             display: 'flex',
             gap: '8px',
             justifyContent: 'center',
-            alignItems: 'center'
+            alignItems: 'center',
+            fontSize: '12px',
+            color: '#000000'
           }}>
-            <button 
-              onClick={onSkip}
-              data-testid="button-skip"
-            >
-              Next Email ►
-            </button>
+            Give a thumbs up to skip to next email
           </div>
         </div>
       </div>

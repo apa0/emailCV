@@ -89,7 +89,7 @@ export interface HandPosition {
 }
 
 export interface GestureType {
-  type: "thumbs_down" | "open_palm" | null;
+  type: "thumbs_down" | "thumbs_up" | "open_palm" | null;
   confidence: number;
 }
 

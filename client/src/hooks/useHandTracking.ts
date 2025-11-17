@@ -47,6 +47,25 @@ export function useHandTracking(videoElement: HTMLVideoElement | null) {
     return thumbPointingDown && fingersCurled;
   }, []);
 
+  const detectThumbsUp = useCallback((landmarks: any[]): boolean => {
+    if (!landmarks || landmarks.length < 21) return false;
+
+    // Thumb tip (4), thumb IP (3), wrist (0)
+    const thumbTip = landmarks[4];
+    const thumbIP = landmarks[3];
+    const wrist = landmarks[0];
+    
+    // Index finger tip (8) and MCP (5)
+    const indexTip = landmarks[8];
+    const indexMCP = landmarks[5];
+
+    // Thumbs up: thumb pointing up, other fingers curled
+    const thumbPointingUp = thumbTip.y < thumbIP.y && thumbTip.y < wrist.y;
+    const fingersCurled = indexTip.y < indexMCP.y;
+
+    return thumbPointingUp && fingersCurled;
+  }, []);
+
   const onResults = useCallback((results: Results) => {
     if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
       const landmarks = results.multiHandLandmarks[0];
@@ -75,11 +94,13 @@ export function useHandTracking(videoElement: HTMLVideoElement | null) {
       const corner = detectCornerZone(indexTip.x, indexTip.y);
       setActiveCorner(corner);
 
-      // Detect thumbs down gesture (use original landmarks for gesture detection)
+      // Detect gestures (use original landmarks for gesture detection)
       const isThumbsDown = detectThumbsDown(landmarks);
+      const isThumbsUp = detectThumbsUp(landmarks);
+      
       setGesture({
-        type: isThumbsDown ? "thumbs_down" : null,
-        confidence: isThumbsDown ? 0.9 : 0,
+        type: isThumbsDown ? "thumbs_down" : isThumbsUp ? "thumbs_up" : null,
+        confidence: (isThumbsDown || isThumbsUp) ? 0.9 : 0,
       });
     } else {
       setHandPosition(null);
@@ -87,7 +108,7 @@ export function useHandTracking(videoElement: HTMLVideoElement | null) {
       setActiveCorner(null);
       setGesture({ type: null, confidence: 0 });
     }
-  }, [detectCornerZone, detectThumbsDown]);
+  }, [detectCornerZone, detectThumbsDown, detectThumbsUp]);
 
   useEffect(() => {
     if (!videoElement) return;
