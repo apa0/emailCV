@@ -263,16 +263,11 @@ export default function GestureSorter() {
   return (
     <div className="w-screen h-screen overflow-hidden relative" data-testid="gesture-sorter">
       {/* Top navigation buttons */}
-      <div style={{ position: 'fixed', top: '24px', left: '50%', transform: 'translateX(-50%)', zIndex: 50, display: 'flex', gap: '8px' }}>
-        <Link href="/statistics">
-          <button data-testid="button-statistics">
-            Statistics
-          </button>
-        </Link>
-        {!isGmailConnected && (
+      {!isGmailConnected && (
+        <div style={{ position: 'fixed', top: '24px', left: '50%', transform: 'translateX(-50%)', zIndex: 50 }}>
           <GmailConnectButton />
-        )}
-      </div>
+        </div>
+      )}
 
       
 

@@ -1,6 +1,7 @@
 import { type GmailMessage } from "@shared/schema";
 import { motion } from "framer-motion";
 import { useRef, useEffect } from "react";
+import { Link } from "wouter";
 
 interface HandPosition {
   x: number;
@@ -220,6 +221,11 @@ export function EmailCard({ message, onSkip, animateToCorner, handPosition }: Em
             justifyContent: 'center',
             alignItems: 'center'
           }}>
+            <Link href="/statistics">
+              <button data-testid="button-statistics">
+                Statistics
+              </button>
+            </Link>
             <button 
               onClick={onSkip}
               data-testid="button-skip"
