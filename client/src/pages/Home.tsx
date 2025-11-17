@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { SiGmail } from "react-icons/si";
 import { Camera } from "@mediapipe/camera_utils";
 import { Hands } from "@mediapipe/hands";
+import envelopeIcon from "@assets/message_envelope_open-0_1763365393447.png";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -138,7 +138,15 @@ export default function Home() {
               }}
               data-testid="button-connect-gmail"
             >
-              <SiGmail style={{ width: '32px', height: '32px' }} />
+              <img 
+                src={envelopeIcon} 
+                alt="Gmail" 
+                style={{ 
+                  width: '32px', 
+                  height: '32px',
+                  imageRendering: 'pixelated'
+                }} 
+              />
               {isConnecting ? "Connecting..." : "Connect to Gmail"}
             </button>
 
