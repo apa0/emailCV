@@ -222,9 +222,7 @@ export function EmailCard({ message, onSkip, animateToCorner, handPosition }: Em
             alignItems: 'center'
           }}>
             <Link href="/statistics">
-              <button data-testid="button-statistics">
-                Statistics
-              </button>
+              <button data-testid="button-statistics">Inbox</button>
             </Link>
             <button 
               onClick={onSkip}
