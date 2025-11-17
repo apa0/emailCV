@@ -49,7 +49,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       req.session.oauthState = null;
 
       const tokens = await getTokensFromCode(code);
-      req.session.googleTokens = tokens;
+      req.session.googleTokens = {
+        access_token: tokens.access_token || null,
+        refresh_token: tokens.refresh_token || null,
+        scope: tokens.scope,
+        token_type: tokens.token_type || undefined,
+        expiry_date: tokens.expiry_date || null,
+      };
 
       // Redirect to app with success
       res.redirect('/?auth=success');
@@ -316,89 +322,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Continue even if statistics recording fails
       }
       
-      // For demonstration with mock data, just log the action
-      console.log(`Labeling message ${messageId} with action: ${action}`);
-      
-      /* Real implementation when proper Gmail scopes are available:
-      const gmail = await getUncachableGmailClient();
+      // Only apply to Gmail if authenticated
+      if (isAuthenticated(req)) {
+        try {
+          const gmail = await getGmailClient(req);
 
-      switch (action) {
-        case "important":
-          await gmail.users.messages.modify({
-            userId: 'me',
-            id: messageId,
-            requestBody: { addLabelIds: ['IMPORTANT'] },
-          });
-          break;
+          switch (action) {
+            case "important":
+              await gmail.users.messages.modify({
+                userId: 'me',
+                id: messageId,
+                requestBody: { addLabelIds: ['IMPORTANT'] },
+              });
+              break;
 
-        case "reply":
-          const labelsResponse = await gmail.users.labels.list({ userId: 'me' });
-          const labels = labelsResponse.data.labels || [];
-          let replyLabel = labels.find(l => l.name === 'Reply');
-          
-          if (!replyLabel) {
-            const createResponse = await gmail.users.labels.create({
-              userId: 'me',
-              requestBody: {
-                name: 'Reply',
-                labelListVisibility: 'labelShow',
-                messageListVisibility: 'show',
-              },
-            });
-            replyLabel = createResponse.data;
+            case "reply":
+              const labelsResponse = await gmail.users.labels.list({ userId: 'me' });
+              const labels = labelsResponse.data.labels || [];
+              let replyLabel = labels.find(l => l.name === 'Reply');
+              
+              if (!replyLabel) {
+                const createResponse = await gmail.users.labels.create({
+                  userId: 'me',
+                  requestBody: {
+                    name: 'Reply',
+                    labelListVisibility: 'labelShow',
+                    messageListVisibility: 'show',
+                  },
+                });
+                replyLabel = createResponse.data;
+              }
+
+              if (replyLabel?.id) {
+                await gmail.users.messages.modify({
+                  userId: 'me',
+                  id: messageId,
+                  requestBody: { addLabelIds: [replyLabel.id] },
+                });
+              }
+              break;
+
+            case "readlater":
+              const readLaterLabelsResponse = await gmail.users.labels.list({ userId: 'me' });
+              const readLaterLabels = readLaterLabelsResponse.data.labels || [];
+              let readLaterLabel = readLaterLabels.find(l => l.name === 'Read later');
+              
+              if (!readLaterLabel) {
+                const createResponse = await gmail.users.labels.create({
+                  userId: 'me',
+                  requestBody: {
+                    name: 'Read later',
+                    labelListVisibility: 'labelShow',
+                    messageListVisibility: 'show',
+                  },
+                });
+                readLaterLabel = createResponse.data;
+              }
+
+              if (readLaterLabel?.id) {
+                await gmail.users.messages.modify({
+                  userId: 'me',
+                  id: messageId,
+                  requestBody: { addLabelIds: [readLaterLabel.id] },
+                });
+              }
+              break;
+
+            case "trash":
+              await gmail.users.messages.trash({
+                userId: 'me',
+                id: messageId,
+              });
+              break;
           }
 
-          if (replyLabel?.id) {
+          // Remove from inbox (except for trash which handles it differently)
+          if (action !== "trash") {
             await gmail.users.messages.modify({
               userId: 'me',
               id: messageId,
-              requestBody: { addLabelIds: [replyLabel.id] },
+              requestBody: { removeLabelIds: ['INBOX'] },
             });
           }
-          break;
 
-        case "readlater":
-          const readLaterLabelsResponse = await gmail.users.labels.list({ userId: 'me' });
-          const readLaterLabels = readLaterLabelsResponse.data.labels || [];
-          let readLaterLabel = readLaterLabels.find(l => l.name === 'Read later');
-          
-          if (!readLaterLabel) {
-            const createResponse = await gmail.users.labels.create({
-              userId: 'me',
-              requestBody: {
-                name: 'Read later',
-                labelListVisibility: 'labelShow',
-                messageListVisibility: 'show',
-              },
-            });
-            readLaterLabel = createResponse.data;
-          }
-
-          if (readLaterLabel?.id) {
-            await gmail.users.messages.modify({
-              userId: 'me',
-              id: messageId,
-              requestBody: { addLabelIds: [readLaterLabel.id] },
-            });
-          }
-          break;
-
-        case "trash":
-          await gmail.users.messages.trash({
-            userId: 'me',
-            id: messageId,
-          });
-          break;
+          console.log(`Successfully labeled message ${messageId} with action: ${action}`);
+        } catch (gmailError: any) {
+          console.error("Error applying Gmail label:", gmailError);
+          // Continue even if Gmail API fails - stats were already recorded
+        }
+      } else {
+        console.log(`Demo mode: Simulating label for message ${messageId} with action: ${action}`);
       }
-
-      if (action !== "trash") {
-        await gmail.users.messages.modify({
-          userId: 'me',
-          id: messageId,
-          requestBody: { removeLabelIds: ['INBOX'] },
-        });
-      }
-      */
 
       res.json({ success: true, action });
     } catch (error: any) {
@@ -416,48 +430,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const parsed = undoActionSchema.parse(req.body);
       const { messageId, previousLabelIds } = parsed;
       
-      // For demonstration with mock data, just log the action
-      console.log(`Undoing action for message ${messageId}`);
-      
-      /* Real implementation when proper Gmail scopes are available:
-      const gmail = await getUncachableGmailClient();
+      // Only apply to Gmail if authenticated
+      if (isAuthenticated(req)) {
+        try {
+          const gmail = await getGmailClient(req);
 
-      const currentMessage = await gmail.users.messages.get({
-        userId: 'me',
-        id: messageId,
-      });
+          const currentMessage = await gmail.users.messages.get({
+            userId: 'me',
+            id: messageId,
+          });
 
-      const currentLabelIds = currentMessage.data.labelIds || [];
+          const currentLabelIds = currentMessage.data.labelIds || [];
 
-      if (currentLabelIds.includes('TRASH')) {
-        await gmail.users.messages.untrash({
-          userId: 'me',
-          id: messageId,
-        });
+          // Untrash if message is in trash
+          if (currentLabelIds.includes('TRASH')) {
+            await gmail.users.messages.untrash({
+              userId: 'me',
+              id: messageId,
+            });
+          }
+
+          // Add back to inbox if not there
+          if (!currentLabelIds.includes('INBOX')) {
+            await gmail.users.messages.modify({
+              userId: 'me',
+              id: messageId,
+              requestBody: { addLabelIds: ['INBOX'] },
+            });
+          }
+
+          // Remove labels that were added by our action
+          const labelsToRemove = currentLabelIds.filter(
+            label => !previousLabelIds?.includes(label) && 
+                     label !== 'INBOX' && 
+                     label !== 'UNREAD'
+          );
+
+          if (labelsToRemove.length > 0) {
+            await gmail.users.messages.modify({
+              userId: 'me',
+              id: messageId,
+              requestBody: { removeLabelIds: labelsToRemove },
+            });
+          }
+
+          console.log(`Successfully undid action for message ${messageId}`);
+        } catch (gmailError: any) {
+          console.error("Error undoing Gmail action:", gmailError);
+          // Continue even if Gmail API fails
+        }
+      } else {
+        console.log(`Demo mode: Simulating undo for message ${messageId}`);
       }
-
-      if (!currentLabelIds.includes('INBOX')) {
-        await gmail.users.messages.modify({
-          userId: 'me',
-          id: messageId,
-          requestBody: { addLabelIds: ['INBOX'] },
-        });
-      }
-
-      const labelsToRemove = currentLabelIds.filter(
-        label => !previousLabelIds?.includes(label) && 
-                 label !== 'INBOX' && 
-                 label !== 'UNREAD'
-      );
-
-      if (labelsToRemove.length > 0) {
-        await gmail.users.messages.modify({
-          userId: 'me',
-          id: messageId,
-          requestBody: { removeLabelIds: labelsToRemove },
-        });
-      }
-      */
 
       res.json({ success: true });
     } catch (error: any) {
