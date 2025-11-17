@@ -1,14 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { Hands, Results } from "@mediapipe/hands";
 import { Camera } from "@mediapipe/camera_utils";
-import { Hands } from "@mediapipe/hands";
+import { HandCursor } from "@/components/HandCursor";
+import { HandSkeleton } from "@/components/HandSkeleton";
+import { type HandPosition } from "@shared/schema";
 import envelopeIcon from "@assets/message_envelope_open-0_1763365393447.png";
 
 export default function Home() {
   const [, setLocation] = useLocation();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isConnecting, setIsConnecting] = useState(false);
+  const [handPosition, setHandPosition] = useState<HandPosition | null>(null);
+  const [handLandmarks, setHandLandmarks] = useState<any[] | null>(null);
+  const [thumbsUpDetected, setThumbsUpDetected] = useState(false);
+  const thumbsUpTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Check Gmail connection status
   const { data: gmailStatus } = useQuery<{ connected: boolean; needsAuth: boolean }>({
@@ -25,7 +32,71 @@ export default function Home() {
     }
   }, [isGmailConnected, setLocation]);
 
-  // Initialize camera for background
+  const detectThumbsUp = useCallback((landmarks: any[]): boolean => {
+    if (!landmarks || landmarks.length < 21) return false;
+
+    // Thumb tip (4), thumb IP (3), wrist (0)
+    const thumbTip = landmarks[4];
+    const thumbIP = landmarks[3];
+    const wrist = landmarks[0];
+    
+    // Other finger tips and MCPs
+    const indexTip = landmarks[8];
+    const indexMCP = landmarks[5];
+    const middleTip = landmarks[12];
+    const middleMCP = landmarks[9];
+    const ringTip = landmarks[16];
+    const ringMCP = landmarks[13];
+    const pinkyTip = landmarks[20];
+    const pinkyMCP = landmarks[17];
+
+    // Thumbs up: thumb pointing up, other fingers curled
+    const thumbPointingUp = thumbTip.y < thumbIP.y && thumbTip.y < wrist.y;
+    const indexCurled = indexTip.y > indexMCP.y;
+    const middleCurled = middleTip.y > middleMCP.y;
+    const ringCurled = ringTip.y > ringMCP.y;
+    const pinkyCurled = pinkyTip.y > pinkyMCP.y;
+
+    return thumbPointingUp && indexCurled && middleCurled && ringCurled && pinkyCurled;
+  }, []);
+
+  const onResults = useCallback((results: Results) => {
+    if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+      const landmarks = results.multiHandLandmarks[0];
+      
+      // Mirror all landmarks for natural interaction
+      const mirroredLandmarks = landmarks.map((lm: any) => ({
+        x: 1 - lm.x,
+        y: lm.y,
+        z: lm.z,
+      }));
+      
+      setHandLandmarks(mirroredLandmarks);
+      
+      // Get index finger tip for cursor position
+      const indexTip = mirroredLandmarks[8];
+      
+      setHandPosition({
+        x: indexTip.x,
+        y: indexTip.y,
+        confidence: 0.9,
+      });
+
+      // Detect thumbs up (use original landmarks)
+      const isThumbsUp = detectThumbsUp(landmarks);
+      if (isThumbsUp) {
+        setThumbsUpDetected(true);
+      } else {
+        setThumbsUpDetected(false);
+      }
+    } else {
+      setHandPosition(null);
+      setHandLandmarks(null);
+      setThumbsUpDetected(false);
+    }
+  }, [detectThumbsUp]);
+
+  // Initialize camera and hand tracking
   useEffect(() => {
     if (!videoRef.current) return;
 
@@ -36,13 +107,11 @@ export default function Home() {
     hands.setOptions({
       maxNumHands: 1,
       modelComplexity: 1,
-      minDetectionConfidence: 0.5,
-      minTrackingConfidence: 0.5,
+      minDetectionConfidence: 0.7,
+      minTrackingConfidence: 0.7,
     });
 
-    hands.onResults(() => {
-      // We don't need to process results, just show the camera
-    });
+    hands.onResults(onResults);
 
     const camera = new Camera(videoRef.current, {
       onFrame: async () => {
@@ -58,8 +127,9 @@ export default function Home() {
 
     return () => {
       camera.stop();
+      hands.close();
     };
-  }, []);
+  }, [onResults]);
 
   const handleConnect = async () => {
     try {
@@ -76,6 +146,33 @@ export default function Home() {
     }
   };
 
+  // Trigger connect when thumbs-up is held for 1 second
+  useEffect(() => {
+    if (thumbsUpDetected && !isConnecting) {
+      // Clear any existing timer
+      if (thumbsUpTimerRef.current) {
+        clearTimeout(thumbsUpTimerRef.current);
+      }
+      
+      // Start a new timer
+      thumbsUpTimerRef.current = setTimeout(() => {
+        handleConnect();
+      }, 1000); // 1 second dwell time
+    } else {
+      // Clear timer if thumbs-up is not detected
+      if (thumbsUpTimerRef.current) {
+        clearTimeout(thumbsUpTimerRef.current);
+        thumbsUpTimerRef.current = null;
+      }
+    }
+
+    return () => {
+      if (thumbsUpTimerRef.current) {
+        clearTimeout(thumbsUpTimerRef.current);
+      }
+    };
+  }, [thumbsUpDetected, isConnecting]);
+
   return (
     <div className="w-screen h-screen overflow-hidden relative bg-black">
       {/* Camera background */}
@@ -87,6 +184,34 @@ export default function Home() {
       />
       {/* Dark overlay for better contrast */}
       <div className="absolute inset-0 bg-black/30" />
+
+      {/* Hand tracking visualizations */}
+      <HandCursor position={handPosition} />
+      <HandSkeleton landmarks={handLandmarks} />
+
+      {/* Thumbs-up indicator */}
+      {thumbsUpDetected && (
+        <div 
+          style={{
+            position: 'fixed',
+            top: '20px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 100,
+            padding: '12px 24px',
+            background: '#000080',
+            color: 'white',
+            fontFamily: 'Pixelated MS Sans Serif, Arial, sans-serif',
+            fontSize: '14px',
+            fontWeight: 'bold',
+            border: '2px solid white',
+            boxShadow: '2px 2px 0 rgba(0, 0, 0, 0.3)'
+          }}
+        >
+          👍 Hold for 1 second to connect...
+        </div>
+      )}
+
       {/* Centered Windows 98 popup */}
       <div className="absolute inset-0 flex items-center justify-center z-10">
         <div className="window" style={{ width: '500px', maxWidth: '90vw' }}>
@@ -119,7 +244,7 @@ export default function Home() {
                 color: '#666',
                 fontFamily: 'Pixelated MS Sans Serif, Arial, sans-serif'
               }}>
-                Connect your Gmail account to get started
+                Click the button below or give a 👍 thumbs-up to connect
               </p>
             </div>
 
