@@ -275,6 +275,19 @@ export default function GestureSorter() {
         )}
       </div>
 
+      {/* Debug info */}
+      <div className="fixed top-20 left-4 z-50 bg-black/70 text-white p-3 rounded-lg text-xs font-mono space-y-1">
+        <div>Camera: {videoElement ? '✓ Ready' : '✗ Not ready'}</div>
+        <div>Hand: {handPosition ? '✓ Detected' : '✗ Not detected'}</div>
+        {handPosition && (
+          <>
+            <div>Position: ({(handPosition.x * 100).toFixed(0)}%, {(handPosition.y * 100).toFixed(0)}%)</div>
+            <div>Corner: {activeCorner || 'none'}</div>
+            <div>Dwell: {dwellProgress.toFixed(0)}%</div>
+          </>
+        )}
+      </div>
+
       {/* Batch mode toggle and progress */}
       <div className="fixed top-4 right-4 z-50 flex items-center gap-3">
         {batchMode && (
