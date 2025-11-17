@@ -72,8 +72,8 @@ export default function Statistics() {
         {/* Header */}
         <div style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '8px' }}>Sorting Statistics</h1>
-            <p style={{ fontSize: '14px', color: '#666' }}>Track your email sorting productivity</p>
+            <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '8px', fontFamily: 'Pixelated MS Sans Serif, Arial, sans-serif' }}>Sorting Statistics</h1>
+            <p style={{ fontSize: '14px', color: '#666', fontFamily: 'Pixelated MS Sans Serif, Arial, sans-serif' }}>Track your email sorting productivity</p>
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button onClick={() => refetch()} data-testid="button-refresh">Refresh</button>
