@@ -74,9 +74,9 @@
   --chart-5: 0 0% 70%;  /* Light gray */
   
   /* Fonts - Windows 98 System Fonts */
-  --font-sans: 'MS Sans Serif', Arial, sans-serif;
-  --font-serif: 'MS Sans Serif', Arial, sans-serif;
-  --font-serif-condensed: 'MS Sans Serif', Arial, sans-serif;
+  --font-sans: 'Pixelated MS Sans Serif', Arial, sans-serif;
+  --font-serif: 'Pixelated MS Sans Serif', Arial, sans-serif;
+  --font-serif-condensed: 'Pixelated MS Sans Serif', Arial, sans-serif;
   --font-mono: 'Courier New', Courier, monospace;
   
   /* Radius - Windows 98 Sharp Corners */

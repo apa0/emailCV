@@ -89,7 +89,7 @@ export function CornerZone({ zone, label, action, isActive, dwellProgress }: Cor
             fontSize: '22px',
             color: isActive ? 'white' : 'black',
             textAlign: 'center',
-            fontFamily: 'MS Sans Serif, Arial, sans-serif',
+            fontFamily: 'Pixelated MS Sans Serif, Arial, sans-serif',
             textShadow: isActive ? '2px 2px 4px rgba(0,0,0,0.8)' : 'none',
             maxWidth: '144px',
             overflow: 'hidden',
