@@ -18,6 +18,31 @@ import {
 } from "@shared/schema";
 import { storage } from "./storage";
 
+// Helper function to create email preview (truncate to ~240 chars)
+function createPreview(text: string, maxChars: number = 240): string {
+  if (!text) return '';
+  
+  // Normalize whitespace
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  
+  // If already short enough, return as-is
+  if (normalized.length <= maxChars) {
+    return normalized;
+  }
+  
+  // Truncate at word boundary
+  const truncated = normalized.substring(0, maxChars);
+  const lastSpace = truncated.lastIndexOf(' ');
+  
+  if (lastSpace > maxChars * 0.8) {
+    // Found a good word boundary near the end
+    return truncated.substring(0, lastSpace) + '...';
+  }
+  
+  // No good boundary, just hard cut
+  return truncated + '...';
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // OAuth Routes
   // GET /api/oauth/google/start - Start OAuth flow
@@ -136,7 +161,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               sender: senderName || senderEmail,
               senderEmail: senderEmail,
               subject: subject || '(No Subject)',
-              snippet: detail.data.snippet || '',
+              snippet: createPreview(detail.data.snippet || ''),
               timestamp: parseInt(detail.data.internalDate || '0'),
               labelIds: detail.data.labelIds || [],
             };
@@ -174,28 +199,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           sender: "Sarah Johnson",
           senderEmail: "sarah.johnson@techcorp.com",
           subject: "Q4 Marketing Campaign Review",
-          snippet: "Hi team, I wanted to share the preliminary results from our Q4 marketing campaign. The engagement metrics have exceeded our initial projections by 23%, and we're seeing particularly strong performance in the 25-34 demographic...",
-          body: `Hi team,
-
-I wanted to share the preliminary results from our Q4 marketing campaign. The engagement metrics have exceeded our initial projections by 23%, and we're seeing particularly strong performance in the 25-34 demographic.
-
-Key Highlights:
-• Click-through rate: 4.2% (target was 3.5%)
-• Conversion rate: 2.8% (up from 2.1% last quarter)
-• Social media engagement: +45% across all platforms
-• Email open rate: 28.5% (industry average is 21%)
-
-The video content we produced for Instagram and TikTok has been particularly successful, with our "Behind the Scenes" series generating over 2.3M views and 150K shares. The influencer partnerships also exceeded expectations, with an average ROI of 5.2x.
-
-Areas for improvement:
-- LinkedIn engagement was lower than expected (only 12% increase)
-- Desktop conversion rate still lags behind mobile (1.8% vs 3.2%)
-- Blog traffic growth was modest at 8%
-
-I've attached the full analytics report and would love to schedule a call next week to discuss the findings in detail and plan our strategy for Q1.
-
-Best regards,
-Sarah`,
+          snippet: createPreview("Hi team, I wanted to share the preliminary results from our Q4 marketing campaign. The engagement metrics have exceeded our initial projections by 23%, and we're seeing particularly strong performance in the 25-34 demographic. Click-through rate: 4.2% (target was 3.5%), Conversion rate: 2.8% (up from 2.1% last quarter), Social media engagement: +45% across all platforms, Email open rate: 28.5% (industry average is 21%)."),
+          body: createPreview("Hi team, I wanted to share the preliminary results from our Q4 marketing campaign. The engagement metrics have exceeded our initial projections by 23%, and we're seeing particularly strong performance in the 25-34 demographic. Click-through rate: 4.2% (target was 3.5%), Conversion rate: 2.8% (up from 2.1% last quarter), Social media engagement: +45% across all platforms."),
           timestamp: Date.now() - 3600000,
           labelIds: ["INBOX", "UNREAD"],
         },
@@ -205,7 +210,7 @@ Sarah`,
           sender: "LinkedIn",
           senderEmail: "notifications@linkedin.com",
           subject: "You have 5 new connection requests",
-          snippet: "People are checking out your profile! You have pending connection requests from Alex Chen, Marketing Director at InnovateTech, Maria Garcia, Senior Designer at CreativeStudio, and 3 others. Connect now to expand your professional network...",
+          snippet: createPreview("People are checking out your profile! You have pending connection requests from Alex Chen, Marketing Director at InnovateTech, Maria Garcia, Senior Designer at CreativeStudio, and 3 others. Connect now to expand your professional network."),
           timestamp: Date.now() - 7200000,
           labelIds: ["INBOX"],
         },
@@ -215,7 +220,7 @@ Sarah`,
           sender: "GitHub",
           senderEmail: "noreply@github.com",
           subject: "[replit/agent] New issue: Feature request for dark mode",
-          snippet: "A new issue was opened in replit/agent by user @darkmode_fan. Issue #1234: Feature request for dark mode. Description: It would be great to have a dark mode option for better viewing in low-light conditions. This has been requested by multiple users...",
+          snippet: createPreview("A new issue was opened in replit/agent by user @darkmode_fan. Issue #1234: Feature request for dark mode. Description: It would be great to have a dark mode option for better viewing in low-light conditions. This has been requested by multiple users."),
           timestamp: Date.now() - 10800000,
           labelIds: ["INBOX", "IMPORTANT"],
         },
@@ -225,7 +230,7 @@ Sarah`,
           sender: "TechWeekly Newsletter",
           senderEmail: "newsletter@techweekly.com",
           subject: "🚀 This Week in Tech: AI Breakthroughs and More",
-          snippet: "Welcome to your weekly tech digest! Top stories this week: 1) New AI model achieves human-level performance on complex reasoning tasks, 2) Major cloud provider announces 40% price reduction, 3) Open source project reaches 100k stars...",
+          snippet: createPreview("Welcome to your weekly tech digest! Top stories this week: 1) New AI model achieves human-level performance on complex reasoning tasks, 2) Major cloud provider announces 40% price reduction, 3) Open source project reaches 100k stars."),
           timestamp: Date.now() - 86400000,
           labelIds: ["INBOX"],
         },
@@ -235,7 +240,7 @@ Sarah`,
           sender: "Amazon Web Services",
           senderEmail: "billing@aws.amazon.com",
           subject: "Your AWS billing alert for November",
-          snippet: "Your AWS usage has reached 80% of your budgeted amount for November. Current charges: $1,234.56. Primary services: EC2 ($567.89), S3 ($345.67), Lambda ($123.45). Review your usage dashboard for detailed breakdown...",
+          snippet: createPreview("Your AWS usage has reached 80% of your budgeted amount for November. Current charges: $1,234.56. Primary services: EC2 ($567.89), S3 ($345.67), Lambda ($123.45). Review your usage dashboard for detailed breakdown."),
           timestamp: Date.now() - 172800000,
           labelIds: ["INBOX", "IMPORTANT"],
         },
@@ -245,7 +250,7 @@ Sarah`,
           sender: "Marcus Williams",
           senderEmail: "marcus.w@designstudio.io",
           subject: "Re: Project timeline discussion",
-          snippet: "Thanks for the update! I agree with pushing the deadline by a week to ensure quality. Let's schedule a call tomorrow at 2 PM to discuss the updated mockups. I've attached the revised designs incorporating the feedback from last week's meeting...",
+          snippet: createPreview("Thanks for the update! I agree with pushing the deadline by a week to ensure quality. Let's schedule a call tomorrow at 2 PM to discuss the updated mockups. I've attached the revised designs incorporating the feedback from last week's meeting."),
           timestamp: Date.now() - 259200000,
           labelIds: ["INBOX"],
         },
@@ -255,7 +260,7 @@ Sarah`,
           sender: "Zoom",
           senderEmail: "no-reply@zoom.us",
           subject: "Meeting recording is now available",
-          snippet: "The recording for 'All Hands Meeting - November 2024' is now ready to view. Duration: 1 hour 23 minutes. The transcript and chat history are also available. Access the recording from your Zoom dashboard or click the link below...",
+          snippet: createPreview("The recording for 'All Hands Meeting - November 2024' is now ready to view. Duration: 1 hour 23 minutes. The transcript and chat history are also available. Access the recording from your Zoom dashboard or click the link below."),
           timestamp: Date.now() - 345600000,
           labelIds: ["INBOX"],
         },
@@ -265,7 +270,7 @@ Sarah`,
           sender: "Daily Deals",
           senderEmail: "deals@shoppingsite.com",
           subject: "⚡ Flash Sale: Up to 70% off electronics - Today only!",
-          snippet: "Don't miss out on our biggest electronics sale of the year! Limited time offers on laptops, tablets, smartphones, and more. Free shipping on orders over $50. Use code TECH70 at checkout. Sale ends tonight at midnight PST. Shop now before items sell out...",
+          snippet: createPreview("Don't miss out on our biggest electronics sale of the year! Limited time offers on laptops, tablets, smartphones, and more. Free shipping on orders over $50. Use code TECH70 at checkout. Sale ends tonight at midnight PST. Shop now before items sell out."),
           timestamp: Date.now() - 432000000,
           labelIds: ["INBOX"],
         },
