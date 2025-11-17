@@ -230,6 +230,12 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif font-light;
   }
+  
+  /* Light serif for all buttons */
+  button {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-weight: 300;
+  }
 }
 
 /**

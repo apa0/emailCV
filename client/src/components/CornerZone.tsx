@@ -169,8 +169,8 @@ export function CornerZone({ zone, label, action, isActive, dwellProgress }: Cor
         </motion.div>
       </div>
       
-      {/* Retro serif label */}
-      <div className={`text-sm font-serif font-bold tracking-wide ${
+      {/* Light serif label */}
+      <div className={`text-sm font-serif font-light tracking-wide ${
         isActive ? colors.textActive : colors.text + ' opacity-80'
       }`} data-testid={`zone-label-${action}`}>
         {label}
