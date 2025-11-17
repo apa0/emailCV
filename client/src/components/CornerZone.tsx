@@ -77,15 +77,23 @@ export function CornerZone({ zone, label, action, isActive, dwellProgress }: Cor
           }}
           data-testid={`zone-icon-${action}`}
         >
-          <img 
-            src={notepadIcon}
-            alt="Notepad"
-            style={{ 
-              width: '64px',
-              height: '64px',
-              imageRendering: 'pixelated'
-            }}
-          />
+          {action.toLowerCase() === 'reply' ? (
+            <img 
+              src={notepadIcon}
+              alt="Notepad"
+              style={{ 
+                width: '64px',
+                height: '64px',
+                imageRendering: 'pixelated'
+              }}
+            />
+          ) : (
+            <Icon 
+              className="w-16 h-16"
+              style={{ color: isCompleted ? '#000080' : '#000000' }}
+              strokeWidth={2}
+            />
+          )}
         </div>
         
         {/* Icon Label - black text unless selected */}
