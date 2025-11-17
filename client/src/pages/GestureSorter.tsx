@@ -326,7 +326,7 @@ export default function GestureSorter() {
 
       {/* Email card in center */}
       {currentMessage && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+        <div className="absolute inset-0 flex items-end justify-center pb-32 pointer-events-none z-20">
           <div className="pointer-events-auto">
             <EmailCard
               message={currentMessage}

@@ -59,10 +59,10 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
       initial={{ scale: 0.8, opacity: 0 }}
       animate={animateToCorner ? getCornerPosition() : { scale: 1, opacity: 1, x: 0, y: 0 }}
       transition={{ duration: animateToCorner ? 0.6 : 0.3, ease: "easeOut" }}
-      className="w-full max-w-[600px]"
+      className="w-full max-w-[450px]"
       data-testid="email-card"
     >
-      <Card className="p-8 shadow-2xl border-card-border">
+      <Card className="p-6 shadow-2xl border-card-border">
         <div className="flex items-start gap-4 mb-6">
           <Avatar className="w-12 h-12">
             <AvatarFallback className="bg-primary text-primary-foreground font-semibold">
