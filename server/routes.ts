@@ -284,9 +284,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           } else {
             // Use default mappings if no preferences exist
             const defaultActionToCorner: Record<string, string> = {
-              'important': 'top-left',
-              'reply': 'top-right',
-              'unsubscribe': 'bottom-left',
+              'reply': 'top-left',
+              'important': 'top-right',
+              'readlater': 'bottom-left',
               'trash': 'bottom-right',
             };
             actualCorner = defaultActionToCorner[action] || 'unknown';
@@ -295,9 +295,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.error("Error fetching preferences for corner mapping:", prefError);
           // Use default mappings as fallback
           const defaultActionToCorner: Record<string, string> = {
-            'important': 'top-left',
-            'reply': 'top-right',
-            'unsubscribe': 'bottom-left',
+            'reply': 'top-left',
+            'important': 'top-right',
+            'readlater': 'bottom-left',
             'trash': 'bottom-right',
           };
           actualCorner = defaultActionToCorner[action] || 'unknown';
@@ -357,28 +357,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
           break;
 
-        case "unsubscribe":
-          const unsubLabelsResponse = await gmail.users.labels.list({ userId: 'me' });
-          const unsubLabels = unsubLabelsResponse.data.labels || [];
-          let unsubscribeLabel = unsubLabels.find(l => l.name === 'Unsubscribe');
+        case "readlater":
+          const readLaterLabelsResponse = await gmail.users.labels.list({ userId: 'me' });
+          const readLaterLabels = readLaterLabelsResponse.data.labels || [];
+          let readLaterLabel = readLaterLabels.find(l => l.name === 'Read later');
           
-          if (!unsubscribeLabel) {
+          if (!readLaterLabel) {
             const createResponse = await gmail.users.labels.create({
               userId: 'me',
               requestBody: {
-                name: 'Unsubscribe',
+                name: 'Read later',
                 labelListVisibility: 'labelShow',
                 messageListVisibility: 'show',
               },
             });
-            unsubscribeLabel = createResponse.data;
+            readLaterLabel = createResponse.data;
           }
 
-          if (unsubscribeLabel?.id) {
+          if (readLaterLabel?.id) {
             await gmail.users.messages.modify({
               userId: 'me',
               id: messageId,
-              requestBody: { addLabelIds: [unsubscribeLabel.id] },
+              requestBody: { addLabelIds: [readLaterLabel.id] },
             });
           }
           break;
@@ -478,9 +478,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Return default preferences if none exist
       if (!prefs) {
         return res.json({
-          cornerTopLeft: "important",
-          cornerTopRight: "reply",
-          cornerBottomLeft: "unsubscribe",
+          cornerTopLeft: "reply",
+          cornerTopRight: "important",
+          cornerBottomLeft: "readlater",
           cornerBottomRight: "trash",
         });
       }

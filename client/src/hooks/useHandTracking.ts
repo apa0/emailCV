@@ -47,16 +47,19 @@ export function useHandTracking(videoElement: HTMLVideoElement | null) {
       // Get index finger tip (landmark 8) for cursor position
       const indexTip = landmarks[8];
       
+      // Mirror the x-coordinate for natural interaction (like looking in a mirror)
+      const mirroredX = 1 - indexTip.x;
+      
       const position: HandPosition = {
-        x: indexTip.x,
+        x: mirroredX,
         y: indexTip.y,
         confidence: 0.9, // MediaPipe provides good confidence
       };
 
       setHandPosition(position);
       
-      // Detect corner zone
-      const corner = detectCornerZone(indexTip.x, indexTip.y);
+      // Detect corner zone with mirrored x
+      const corner = detectCornerZone(mirroredX, indexTip.y);
       setActiveCorner(corner);
 
       // Detect thumbs down gesture

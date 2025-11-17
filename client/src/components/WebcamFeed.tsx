@@ -37,7 +37,7 @@ export function WebcamFeed({ onVideoReady }: WebcamFeedProps) {
   }, [onVideoReady]);
 
   return (
-    <div className="fixed bottom-8 left-8 w-40 h-30 rounded-lg overflow-hidden border-2 border-border shadow-lg z-40 bg-card">
+    <div className="fixed inset-0 w-screen h-screen overflow-hidden z-0">
       <video
         ref={videoRef}
         className="w-full h-full object-cover"

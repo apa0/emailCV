@@ -20,9 +20,9 @@ import { Link } from "wouter";
 
 // Default corner action map
 const defaultCornerActionMap: Record<NonNullable<CornerZoneType>, { action: string, label: string }> = {
-  "top-left": { action: "important", label: "Important" },
-  "top-right": { action: "reply", label: "Reply" },
-  "bottom-left": { action: "unsubscribe", label: "Unsubscribe" },
+  "top-left": { action: "reply", label: "Needs reply" },
+  "top-right": { action: "important", label: "Important keep" },
+  "bottom-left": { action: "readlater", label: "Newsletters & read later" },
   "bottom-right": { action: "trash", label: "Trash" },
 };
 

@@ -6,9 +6,9 @@ import { createInsertSchema } from "drizzle-zod";
 export const userPreferences = pgTable("user_preferences", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id", { length: 255 }).notNull().default("default"),
-  cornerTopLeft: varchar("corner_top_left", { length: 255 }).notNull().default("important"),
-  cornerTopRight: varchar("corner_top_right", { length: 255 }).notNull().default("reply"),
-  cornerBottomLeft: varchar("corner_bottom_left", { length: 255 }).notNull().default("unsubscribe"),
+  cornerTopLeft: varchar("corner_top_left", { length: 255 }).notNull().default("reply"),
+  cornerTopRight: varchar("corner_top_right", { length: 255 }).notNull().default("important"),
+  cornerBottomLeft: varchar("corner_bottom_left", { length: 255 }).notNull().default("readlater"),
   cornerBottomRight: varchar("corner_bottom_right", { length: 255 }).notNull().default("trash"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
