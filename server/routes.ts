@@ -175,6 +175,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
           senderEmail: "sarah.johnson@techcorp.com",
           subject: "Q4 Marketing Campaign Review",
           snippet: "Hi team, I wanted to share the preliminary results from our Q4 marketing campaign. The engagement metrics have exceeded our initial projections by 23%, and we're seeing particularly strong performance in the 25-34 demographic...",
+          body: `Hi team,
+
+I wanted to share the preliminary results from our Q4 marketing campaign. The engagement metrics have exceeded our initial projections by 23%, and we're seeing particularly strong performance in the 25-34 demographic.
+
+Key Highlights:
+• Click-through rate: 4.2% (target was 3.5%)
+• Conversion rate: 2.8% (up from 2.1% last quarter)
+• Social media engagement: +45% across all platforms
+• Email open rate: 28.5% (industry average is 21%)
+
+The video content we produced for Instagram and TikTok has been particularly successful, with our "Behind the Scenes" series generating over 2.3M views and 150K shares. The influencer partnerships also exceeded expectations, with an average ROI of 5.2x.
+
+Areas for improvement:
+- LinkedIn engagement was lower than expected (only 12% increase)
+- Desktop conversion rate still lags behind mobile (1.8% vs 3.2%)
+- Blog traffic growth was modest at 8%
+
+I've attached the full analytics report and would love to schedule a call next week to discuss the findings in detail and plan our strategy for Q1.
+
+Best regards,
+Sarah`,
           timestamp: Date.now() - 3600000,
           labelIds: ["INBOX", "UNREAD"],
         },

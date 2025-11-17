@@ -126,8 +126,8 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
               lineHeight: '1.6', 
               margin: 0,
               whiteSpace: 'pre-wrap'
-            }} data-testid="email-snippet">
-              {message.snippet}
+            }} data-testid="email-body">
+              {message.body || message.snippet}
             </p>
           </div>
 

@@ -52,6 +52,7 @@ export interface GmailMessage {
   senderEmail: string;
   subject: string;
   snippet: string;
+  body?: string; // Full email body content
   timestamp: number;
   labelIds: string[];
 }
