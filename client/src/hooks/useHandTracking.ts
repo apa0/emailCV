@@ -3,8 +3,15 @@ import { Hands, Results } from "@mediapipe/hands";
 import { Camera } from "@mediapipe/camera_utils";
 import { type HandPosition, type GestureType, type CornerZone } from "@shared/schema";
 
+export interface HandLandmark {
+  x: number;
+  y: number;
+  z: number;
+}
+
 export function useHandTracking(videoElement: HTMLVideoElement | null) {
   const [handPosition, setHandPosition] = useState<HandPosition | null>(null);
+  const [handLandmarks, setHandLandmarks] = useState<HandLandmark[] | null>(null);
   const [gesture, setGesture] = useState<GestureType>({ type: null, confidence: 0 });
   const [activeCorner, setActiveCorner] = useState<CornerZone>(null);
   const handsRef = useRef<Hands | null>(null);
@@ -44,14 +51,20 @@ export function useHandTracking(videoElement: HTMLVideoElement | null) {
     if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
       const landmarks = results.multiHandLandmarks[0];
       
-      // Get index finger tip (landmark 8) for cursor position
-      const indexTip = landmarks[8];
+      // Mirror all landmarks for natural interaction
+      const mirroredLandmarks: HandLandmark[] = landmarks.map((lm: any) => ({
+        x: 1 - lm.x, // Mirror x-coordinate
+        y: lm.y,
+        z: lm.z,
+      }));
       
-      // Mirror the x-coordinate for natural interaction (like looking in a mirror)
-      const mirroredX = 1 - indexTip.x;
+      setHandLandmarks(mirroredLandmarks);
+      
+      // Get index finger tip (landmark 8) for cursor position
+      const indexTip = mirroredLandmarks[8];
       
       const position: HandPosition = {
-        x: mirroredX,
+        x: indexTip.x,
         y: indexTip.y,
         confidence: 0.9, // MediaPipe provides good confidence
       };
@@ -59,10 +72,10 @@ export function useHandTracking(videoElement: HTMLVideoElement | null) {
       setHandPosition(position);
       
       // Detect corner zone with mirrored x
-      const corner = detectCornerZone(mirroredX, indexTip.y);
+      const corner = detectCornerZone(indexTip.x, indexTip.y);
       setActiveCorner(corner);
 
-      // Detect thumbs down gesture
+      // Detect thumbs down gesture (use original landmarks for gesture detection)
       const isThumbsDown = detectThumbsDown(landmarks);
       setGesture({
         type: isThumbsDown ? "thumbs_down" : null,
@@ -70,6 +83,7 @@ export function useHandTracking(videoElement: HTMLVideoElement | null) {
       });
     } else {
       setHandPosition(null);
+      setHandLandmarks(null);
       setActiveCorner(null);
       setGesture({ type: null, confidence: 0 });
     }
@@ -119,6 +133,7 @@ export function useHandTracking(videoElement: HTMLVideoElement | null) {
 
   return {
     handPosition,
+    handLandmarks,
     gesture,
     activeCorner,
   };

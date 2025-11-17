@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { EmailCard } from "@/components/EmailCard";
 import { CornerZone } from "@/components/CornerZone";
 import { HandCursor } from "@/components/HandCursor";
+import { HandSkeleton } from "@/components/HandSkeleton";
 import { GmailConnectButton } from "@/components/GmailConnectButton";
 import { WebcamFeed } from "@/components/WebcamFeed";
 import { SettingsDialog } from "@/components/SettingsDialog";
@@ -37,7 +38,7 @@ export default function GestureSorter() {
   const [batchMode, setBatchMode] = useState(false);
   const [processedCount, setProcessedCount] = useState(0);
 
-  const { handPosition, gesture, activeCorner } = useHandTracking(videoElement);
+  const { handPosition, handLandmarks, gesture, activeCorner } = useHandTracking(videoElement);
 
   // Check Gmail connection status
   const { data: connectionStatus } = useQuery<{ connected: boolean }>({
@@ -371,6 +372,9 @@ export default function GestureSorter() {
           </div>
         </div>
       )}
+
+      {/* Hand skeleton visualization */}
+      <HandSkeleton landmarks={handLandmarks} />
 
       {/* Hand cursor */}
       <HandCursor position={handPosition} />
