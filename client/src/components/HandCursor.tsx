@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { type HandPosition } from "@shared/schema";
-import cursorImage from "@assets/computer-mouse-pointer-pixel-clip-art-mouse-cursor-png_1763364827326.jpg";
+import cursorImage from "@assets/222074_1763364955135.png";
 
 interface HandCursorProps {
   position: HandPosition | null;
