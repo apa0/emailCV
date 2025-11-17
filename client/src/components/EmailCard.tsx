@@ -64,7 +64,7 @@ export function EmailCard({ message, onSkip, animateToCorner }: EmailCardProps) 
       <div className="window" style={{ width: '100%' }}>
         {/* Title Bar */}
         <div className="title-bar">
-          <div className="title-bar-text">Microsoft Internet Explorer - {message.subject}</div>
+          <div className="title-bar-text">Swipe Mail</div>
           <div className="title-bar-controls">
             <button aria-label="Minimize"></button>
             <button aria-label="Maximize"></button>
