@@ -1,26 +1,22 @@
-# 🖐️ GestureMail - The Future is Retro
+# 🖐️ Swipe Mail - The Future of Emails
 
 **Sort your real Gmail inbox with hand gestures in a Windows 98 interface.**
 
-## 📸 Screenshots & Demo
+## 📸 Demo 
+[![Demo Video](thumbnail.JPG)](https://youtu.be/aof1HOOeCBA)
 
-> **Note**: Add screenshots and demo GIF here to showcase the application
+> **^ Click the image above to view video or use this link https://youtu.be/aof1HOOeCBA?si=R97fuTmp5Sq7F7MF**
 
-### Suggested Screenshots:
+### Features:
 1. **Home screen** - Webcam background with Windows 98 popup and thumbs-up gesture
 2. **Email sorting** - Hand cursor hovering over corner zone with progress ring
 3. **Email card** - Windows 98 browser-style email display
 4. **Statistics dashboard** - Analytics and sorting patterns
 5. **Corner zones** - All four zones highlighted with their icons
 
-### Demo GIF/Video:
-- Screen recording showing:
-  1. Thumbs-up gesture to authenticate
-  2. Hand moving to corners to sort emails
-  3. Visual feedback (progress rings, animations)
-  4. Email flying to corner on completion
-
 ---
+
+Note: To try it out, visit [swipe-email.replit.app/demo](https://swipe-email.replit.app/demo), or email me to be added as a test user — this uses a Google Cloud Console Gmail API project and the OAuth app is currently in development mode.
 
 ## 🎯 What Makes This Compelling
 
@@ -28,6 +24,7 @@ Imagine sorting through your actual Gmail inbox by simply moving your hand—no 
 
 - **Authenticates with thumbs-up gesture** - Hold a 👍 for 1 second to connect your real Gmail
 - **Sorts real emails with hand movements** - Move your hand to corner zones to file emails
+- **Undo email sort with downs-up gesture** - Hold a thumbs down to undo the action
 - **Tracks everything in real-time** - Your hand position controls a Windows 98 cursor pointer
 - **Actually modifies your Gmail (when authenticated)** - Emails are labeled and organized in your real inbox
   - Creates custom labels if needed (Reply, Read later)
@@ -58,29 +55,37 @@ The magic is in the contrast: cutting-edge computer vision (MediaPipe hand track
    ```
 
 2. **Configure Google Cloud OAuth**
-   
+
    a. Go to [Google Cloud Console](https://console.cloud.google.com/)
-   
+
    b. Create a new project or select existing one
-   
-   c. Enable **Gmail API**
-   
-   d. Create **OAuth 2.0 Client ID** credentials:
+
+   c. Enable **Gmail API** for your Google Cloud Console API project.
+
+   d. Configure the **OAuth consent screen**:
+     - User Type: External
+     - App status: In testing (development)
+     - Add the test users (email addresses) you want to allow access
+     - Save
+
+   e. Create **OAuth 2.0 Client ID** credentials:
       - Application type: Web application
       - Authorized redirect URI: `https://YOUR-REPLIT-DOMAIN/oauth2callback`
-   
-   e. Copy your Client ID and Client Secret
+
+   f. Copy your Client ID and Client Secret
+
+   Note: While the OAuth app is in development/testing, only added test users can authorize successfully.
 
 3. **Add Replit Secrets**
-   
-   Click the lock icon in Replit sidebar and add:
+
+   Under Replit Tools, search for "App Secrets" and add these:
    ```
    GOOGLE_CLIENT_ID=your_client_id_here
    GOOGLE_CLIENT_SECRET=your_client_secret_here
    ```
 
 4. **Run the Application**
-   
+
    The workflow "Start application" should auto-start. If not:
    ```bash
    npm run dev
@@ -88,136 +93,50 @@ The magic is in the contrast: cutting-edge computer vision (MediaPipe hand track
    Visit the preview URL and allow webcam access.
 
 5. **Connect Gmail**
-   
+
    Give a thumbs-up gesture and hold for 1 second, or click "Connect to Gmail" button.
 
----
-
-## 🎮 How to Use
-
-### Authentication
-- **Home screen** shows your webcam feed as the background
-- Hold a **thumbs-up gesture** for 1 second to trigger Gmail OAuth
-- Or click the "Connect to Gmail" button manually
-- Authorize Gmail access when prompted
-
-### Sorting Emails
-Once authenticated, you're at `/demo` - the main gesture sorter:
-
-1. **Hand Tracking** - Your hand controls a Windows 98 mouse pointer
-2. **Corner Zones** (each 25% of screen):
-   - **Top-left** 💼 Reply (Needs attention)
-   - **Top-right** ⭐ Important (Save for later)
-   - **Bottom-left** 📰 Archive (Newsletters/read later)
-   - **Bottom-right** 🗑️ Delete (Trash)
-3. **Dwell Time** - Hold your hand in a corner for 1.5 seconds
-4. **Visual Feedback** - Progress ring shows countdown
-5. **Email Flies Away** - Animated to the corner when sorted
-6. **Statistics** - Click "Inbox" button to view sorting analytics
-
-### Keyboard Shortcuts
-- **Space** - Skip to next email
-- **U** - Undo last action (currently keyboard-only; gesture coming soon)
-
-### Logout
-- Click "Log Out" button on email card to disconnect Gmail
+Happy Sorting!
 
 ---
 
 ## 🏗️ Technical Approach & Key Decisions
 
-### Architecture Philosophy
-**Put AI in the frontend, keep backend thin.**
+#### 1. Google connection & auth (why not Replit’s Gmail connector)
+- I first tried Replit’s Gmail connector, but its scopes are limited (e.g., `gmail.send`, `gmail.labels`, `gmail.addons.*`) and do not include `gmail.readonly`/`gmail.modify`.
+- We specifically need `https://www.googleapis.com/auth/gmail.readonly` or `https://www.googleapis.com/auth/gmail.modify` to list inbox messages and apply labels/moves/trash.
+- Solution: implement first‑party OAuth with a Google Cloud Console Gmail API project:
+  - Consent: External, App status In testing; add test users.
+  - OAuth 2.0 Web client with redirect URIs for Replit and local dev.
+- Backend uses `googleapis` to store/refresh tokens and call Gmail REST directly (list messages, label, trash, then remove `INBOX` when applicable).
 
-The hand tracking runs entirely in the browser via MediaPipe, giving instant feedback with no server round-trips. The backend only handles Gmail API calls and OAuth.
+#### 2. Frontend interaction: MediaPipe Hands + Framer Motion (why this stack)
+- I chose MediaPipe Hands because it runs entirely in the browser, needs no custom ML training or server GPU, and keeps video private on‑device.
+- What we use it for:
+  - Mirror x‑coords for natural control; use landmark 8 (index fingertip) as the cursor.
+  - Treat the outer 25% edges as corner zones; a 1.5s dwell confirms the action.
+  - Gestures: 👍 on Home to start OAuth; 👎 in the sorter for undo.
+- Framer Motion handles high‑signal motion:
+  - “Fly to corner” animation on sort (≈0.65s easeInOut) and smooth enter/exit transitions for the email card.
 
-### Technology Stack
-
-**Frontend**
-- React + TypeScript + Vite
-- MediaPipe Hands (browser-based computer vision)
-- Framer Motion (gesture animations)
-- 98.css (authentic Windows 98 styling)
-- TanStack Query (server state)
-
-**Backend**
-- Express.js + TypeScript
-- Google APIs (Gmail integration with full OAuth2 flow)
-- Session-based authentication
-- PostgreSQL (Neon) + Drizzle ORM for user preferences and sorting statistics
-
-**Styling**
-- 98.css library for Windows 98 aesthetic
-- Custom pixelated cursor (attached_assets/222074_1763364955135.png)
-- CSS `image-rendering: pixelated` throughout
-
-### Key Design Decisions
-
-#### 1. **Windows 98 Aesthetic**
-Why retro? Because the contrast between 90s UI and modern AI creates delight. It makes the demo memorable and shareable. Plus, 98.css provides authentic Windows chrome out of the box.
-
-#### 2. **Browser-Based Hand Tracking**
-MediaPipe Hands runs entirely client-side:
-- ✅ No video data sent to server (privacy)
-- ✅ Instant visual feedback (no latency)
-- ✅ Works offline after initial load
-- ✅ No GPU server costs
-
-#### 3. **Thumbs-Up Authentication**
-Instead of a boring "Connect Gmail" button, we detect a thumbs-up gesture and hold for 1 second. This:
-- Shows off gesture detection immediately
-- Makes auth flow part of the demo experience
-- Feels magical and natural
-
-#### 4. **Real Data with Smart Fallback**
-When authenticated, this demo processes your actual Gmail inbox using the Gmail API. When you sort an email, it's labeled in your real Gmail:
-- Labels are created/applied via Gmail API (Reply, Read later, IMPORTANT)
-- Messages are moved to trash via `gmail.users.messages.trash()`
-- Emails removed from inbox via `removeLabelIds: ['INBOX']`
-
-When not authenticated, the app gracefully falls back to demo mode with realistic mock data so you can test the gesture interface without connecting Gmail.
-
-#### 5. **Corner Zone Detection**
-Four 25% quadrants of the screen map to email actions:
-- Simple spatial model (easy to learn)
-- Fast decision making (no complex menus)
-- Leverages screen edges (Fitts's Law)
-- Visual feedback with colored zones
-
-#### 6. **Dwell Time Pattern**
-Why 1.5 seconds? 
-- Prevents accidental activation
-- Gives user confidence (progress ring)
-- Feels intentional, not random
-- Industry standard for gesture UIs
+#### 3. Future‑meets‑retro UX (why this design)
+- Blends the “cool future” of gesture‑based sorting with a vintage Windows 98 look.
+- Fun and effective: playful animations reduce friction while keeping triage fast and intentional.
+- Shareable and memorable: the retro aesthetic makes the demo instantly recognizable and worth showing others.
+- Lowers intimidation: familiar, chunky UI chrome makes novel interaction feel approachable.
 
 ---
 
-## 💡 Why This Demonstrates Replit's Potential
+## 💡 How this helps builders understand Replit’s potential
 
-### For Builders & Learners
+Replit lets you ship a full stack in one place: frontend, backend, database, and OAuth all live in a single Repl, so there’s no context switching and environment variables are managed right in the UI. 
 
-This demo showcases what's possible when you combine:
+This isn’t a just mock as it uses a real Gmail OAuth flow with token refresh and production‑ready external service integration to read and modify an inbox. 
 
-1. **Full-Stack in One Place**
-   - Frontend, backend, database, OAuth all in one Repl
-   - No context switching between tools
-   - Environment variables managed in Replit UI
+The UI runs modern AI/ML entirely in the browser via MediaPipe Hands, so it’s accessible, private, and incurs no GPU server costs. That proves AI features can be practical and lightweight for builders. 
 
-2. **Real API Integration**
-   - Not a mock or local-only demo
-   - Actual Gmail OAuth flow with token refresh
-   - Production-ready external service integration
+Thanks to Replit’s rapid feedback loop (and Agent assistance), this went from concept to a working demo in hours, with iterative refinement baked into the workflow. In short, Replit streamlines idea → integration → deployment without leaving the workspace.
 
-3. **Modern AI/ML in Browser**
-   - MediaPipe hand tracking (no ML expertise needed)
-   - Runs on user's device (no GPU costs)
-   - Shows AI can be accessible and practical
-
-4. **Rapid Prototyping**
-   - Built entirely with Replit Agent assistance
-   - From concept to working demo in hours
-   - Iterative refinement based on testing
 
 ### What Makes Others Want to Learn More
 
@@ -230,94 +149,32 @@ The demo proves you don't need a PhD in ML or weeks of development to build some
 
 ---
 
-## 🤖 How We Used Replit Agent
+## 🤖 How I Used Replit Agent
 
-This entire application was built iteratively through conversation with Replit Agent over multiple sessions. Here's the development journey:
+Built iteratively with Replit Agent in a few focused steps. Here are the exact, crisp prompts that defined the build:
 
-### Development Process
+### Development process (Build prompts)
 
-The app evolved through several iterations with Replit Agent:
+1) Build the gesture‑controlled Gmail sorter (MediaPipe + Replit Gmail connectors)  
+> "You are an expert full‑stack engineer in a Replit web app project. Build a gesture‑controlled Gmail sorter. Use MediaPipe Hands in the browser to track a single hand. Show one Gmail message at a time in the center as a card. When the user moves their hand into one of the four screen corners and dwells for a moment, sort that email into the Gmail label mapped to that corner. Use Replit’s Gmail connector for OAuth and inbox access. Show a Connect Gmail button before auth. Use React + Vite on the frontend and a minimal backend only for connector calls.  
+>  
+> Corner defaults: top‑left Important, top‑right Reply, bottom‑left Unsubscribe, bottom‑right Trash. Animate the email card flying into the chosen corner. Support a thumbs‑down gesture to undo the last action and restore the email. Keep the UI minimal: card in center, 4 labels in corners, hand‑cursor overlay, skip button. After summarizing the architecture, scaffold the full project and implement step by step."
 
-**Phase 1: Foundation**
-- Started with basic React + TypeScript setup
-- Integrated MediaPipe Hands for browser-based hand tracking
-- Built corner zone detection (4 quadrants of 25% each)
-- Added Gmail OAuth with Google Cloud credentials
+2) Replace connectors with full Gmail OAuth + REST (Google Cloud credentials)  
+> "You are upgrading an already‑built gesture email sorter. Remove all reliance on Replit Gmail connectors. Implement direct Gmail OAuth2 and Gmail REST API access using my Google Cloud project credentials stored in Replit secrets: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REDIRECT_URI. Use scopes gmail.readonly, gmail.modify, and gmail.labels.  
+>  
+> Add /auth/google to start OAuth, and /oauth2callback to exchange the code for tokens. Store access and refresh tokens in the existing Postgres database via Drizzle, tied to the current session. Replace the backend Gmail service so that /api/gmail/messages, /api/gmail/labels, /api/gmail/label, and /api/gmail/undo now call Gmail’s REST API instead of demo data. Keep the front‑end API contract identical. Preserve demo mode fallback when no tokens exist. Refactor only the Gmail integration layer and keep the rest of the app unchanged."
 
-**Phase 2: Windows 98 Aesthetic**
-- Added 98.css library for authentic retro styling
-- Styled email cards as Windows 98 browser windows
-- Integrated pixelated cursor image for hand pointer
-- Applied Windows 98 color palette (teal, gray, navy blue)
+3) Apply the Windows 98 UI (98.css)  
+> "Apply a full visual redesign of the existing web app using the 98.css UI style. Replace current styling with Windows 98–style components: window frames, buttons, panels, title bars, and system colors. Do not change any app logic or routes. Only modify the React components and CSS classes so the entire interface appears themed in 98.css while keeping layout, gesture elements, and email card interactions identical. Ensure the theme works responsively and does not break the hand‑tracking overlay or animations."
 
-**Phase 3: Gesture Recognition**
-- Implemented thumbs-up detection for authentication
-- Added 1-second dwell time requirement
-- Created visual feedback (notification toast)
-- Refined hand tracking accuracy and mirroring
+Note: My workflow is iterative: start with a big build prompt, then use Replit Edit Mode to select elements and make precise tweaks before moving on to the next big build prompt.
 
-**Phase 4: Database & Statistics**
-- Set up PostgreSQL with Drizzle ORM
-- Created user preferences table (corner customization)
-- Built sorting statistics tracking
-- Added statistics dashboard page
-
-**Phase 5: Polish & UX**
-- Full-screen camera background
-- Logout button on email card
-- Multi-route structure (/, /demo, /statistics)
-- Improved gesture dwell time feedback
-
-### Key Insights from Using Replit Agent
-
-**What Worked Incredibly Well:**
-- **Rapid iteration**: "Make X bigger" → immediate results
-- **Asset integration**: Agent correctly used attached Windows 98 cursor image
-- **Bug fixing**: Agent debugged MediaPipe errors and hot reload issues
-- **Routing changes**: Easily restructured from single-page to multi-route
-- **Real API integration**: Agent handled OAuth flow complexity
-
-**Agent Strengths:**
-- Understanding context from conversation history
-- Maintaining design consistency (Windows 98 aesthetic throughout)
-- Suggesting technical solutions (e.g., gesture state machines)
-- Writing clean TypeScript with proper typing
-- Following framework conventions (React hooks, TanStack Query)
-
-**Where Human Guidance Helped:**
-- Design direction ("Windows 98 aesthetic" as creative vision)
-- UX priorities ("thumbs-up should feel magical")
-- Testing edge cases (what if hand leaves view mid-dwell?)
-- Feature prioritization (logout button over advanced stats)
-
-**Development Velocity:**
-- Baseline React app: 5 minutes
-- Hand tracking integration: 15 minutes
-- Gmail OAuth setup: 20 minutes
-- Gesture detection polish: 30 minutes
-- Windows 98 styling: 10 minutes
-- Total: ~1.5 hours of conversation to working demo
-
-### Example Prompts That Worked
-
-✅ **Specific & Actionable**
-```
-"Add a log out button to the bottom card next to inbox"
-"Corner buttons must be 2x bigger (160px containers, 96px icon boxes)"
-"Thumbs-up gesture triggers Gmail connect after 1 second hold"
-```
-
-✅ **Design Direction**
-```
-"Use Windows 98 aesthetic using 98.css library with pixelated rendering"
-"Hand cursor should use Windows 98-style mouse pointer image"
-```
-
-✅ **Bug Reports with Context**
-```
-"MediaPipe library shows errors during hot reload - need app restart"
-"Gesture detection works but timer resets when hand moves slightly"
-```
+### Insights
+- The Agent immediately recognized Replit Gmail connector scope limits and proposed a Demo Mode fallback until full gmail.readonly/gmail.modify scopes were available.
+- Rapid edits were easy: live tweaks in Replit Edit Mode and fast hot‑reloads kept iteration tight.
+- MediaPipe Hands ran entirely in‑browser, avoiding ML infrastructure and keeping video private; a quick page refresh resolved the rare hot‑reload hiccup.
+- Secrets and OAuth setup were straightforward in Replit; redirects adapted cleanly for dev vs. deployed domains.
 
 ---
 
@@ -327,59 +184,56 @@ Given more time, here's what would make this even better:
 
 ### High Priority
 
-1. **Mobile Support**
+1. **Rendering full email bodies (beyond Gmail “snippet”)**
+   - Problem: Gmail’s `snippet` is always truncated. With `messages.get({ format: 'full' })`, the real body lives in MIME parts and may be `text/plain` or `text/html`, often wrapped in `multipart/*`.
+   - Requirements:
+      - Decode base64url payloads (Gmail uses URL-safe base64).
+      - Prefer `text/html` when present; otherwise fall back to `text/plain`.
+      - Sanitize HTML before rendering to avoid XSS.
+      - Show attachments
+      - inline reply
+
+2. **Mobile Support**
    - Use device camera instead of webcam
    - Optimize gesture zones for portrait mode
    - Touch fallback for non-gesture interaction
 
-2. **Additional Gestures**
+3. **Additional Gestures**
    - ✌️ Peace sign → Mark as read
    - ✊ Fist → Select multiple emails
    - 👋 Wave → Refresh inbox
    - 🤚 Open palm → Pause tracking
 
-3. **Voice Commands**
+4. **Voice Commands**
    - "Archive this email"
    - "Mark as important"
    - Accessibility for users who can't use hand gestures
 
-4. **Customizable Actions**
+5. **Customizable Actions**
    - Let users map their own Gmail labels to corners
    - Settings panel to configure dwell time
    - Choose between different gesture sets
 
-### Nice to Have
-
-5. **Analytics Dashboard**
-   - Track sorting velocity (emails/minute)
-   - Visualize sorting patterns over time
-   - Leaderboard for fastest sorters
-
-6. **Batch Mode**
-   - Queue multiple emails for review
-   - Bulk actions (archive all from sender)
-   - Smart suggestions based on history
-
-7. **Themes**
-   - Windows XP mode
-   - macOS System 7 retro
-   - Cyberpunk neon aesthetic
-   - Let users upload custom themes
-
-8. **Multi-Hand Support**
+6. **Multi-Hand Support**
    - Two hands for two-handed gestures
    - Pinch to zoom email preview
    - Rotate hand to categorize
 
-9. **Email Preview Improvements**
-   - Show attachments
-   - Render HTML emails properly
-   - Inline reply interface
+---
 
-10. **Performance Optimizations**
-    - Reduce MediaPipe model size
-    - Implement virtual scrolling for email list
-    - Cache frequent API responses
+## 🐛 Known Issues & Limitations
+
+1. **Gesture Accuracy**
+   - Hand tracking works best in good lighting, occasionally other motion can be detected as hand movement. 
+   - **Solution**: Ensure face is well-lit and background is uncluttered
+
+2. **OAuth in Replit Preview (embedded/iframe)**
+   - The Google OAuth redirect may fail in the Replit Preview panel (embedded iframe), so the consent screen won’t appear.
+   - **Workarounds**:
+     - Open the app in an external browser tab (use the full Replit URL) so the redirect URI matches and third‑party cookies aren’t blocked.
+     - Ensure your Google OAuth redirect URIs include the exact external domain.
+     - Use Demo Mode inside the Preview to test gestures/UI without OAuth.
+     - For local testing, open `http://localhost:5000` in an external browser; redirect URI: `http://localhost:5000/oauth2callback`.
 
 ---
 
@@ -389,84 +243,6 @@ Given more time, here's what would make this even better:
 - **[GESTURE_GUIDE.md](./GESTURE_GUIDE.md)** - Comprehensive gesture controls guide
 - **[design_guidelines.md](./design_guidelines.md)** - Design system and UI guidelines
 - **[replit.md](./replit.md)** - Project context and development history
-
----
-
-## 📁 Project Structure
-
-```
-gesture-email-sorter/
-├── client/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── EmailCard.tsx          # Windows 98 email display
-│   │   │   ├── CornerZone.tsx         # Gesture target zones
-│   │   │   ├── HandCursor.tsx         # Windows 98 cursor overlay
-│   │   │   ├── HandSkeleton.tsx       # Debug hand tracking visual
-│   │   │   └── ui/                    # shadcn components
-│   │   ├── hooks/
-│   │   │   └── useHandTracking.ts     # MediaPipe integration
-│   │   ├── pages/
-│   │   │   ├── Home.tsx               # Landing + thumbs-up auth
-│   │   │   ├── GestureSorter.tsx      # Main email sorting UI
-│   │   │   └── Statistics.tsx         # Analytics dashboard
-│   │   ├── lib/
-│   │   │   └── queryClient.ts         # TanStack Query setup
-│   │   ├── App.tsx                    # Router + layout
-│   │   └── index.css                  # Windows 98 theme
-│   └── public/
-│       └── attached_assets/
-│           └── 222074.png             # Windows 98 cursor image
-├── server/
-│   ├── routes.ts                      # Express API endpoints
-│   ├── gmail.ts                       # Gmail OAuth client
-│   ├── storage.ts                     # Database interface
-│   └── index.ts                       # Server entry point
-├── shared/
-│   └── schema.ts                      # TypeScript types & Zod schemas
-├── 98.css                             # Windows 98 CSS library
-├── package.json
-├── vite.config.ts
-└── README.md
-```
-
----
-
-## 🎨 Design Guidelines
-
-The Windows 98 aesthetic is achieved through:
-
-- **98.css library** - Authentic Windows 98 components (windows, buttons, inputs)
-- **Pixelated rendering** - `image-rendering: pixelated` on cursor and icons
-- **System fonts** - `ms_sans_serif` and pixel-style fonts
-- **Color palette** - Classic Windows gray (#c0c0c0), blue titlebar (#000080)
-- **Window chrome** - Title bars with minimize/maximize/close buttons
-- **Address bar** - Shows email sender as mailto: link
-- **Status bar** - Bottom action buttons styled as Windows buttons
-
----
-
-## 🐛 Known Issues & Limitations
-
-1. **MediaPipe Hot Reload**
-   - Hand tracking may break during Vite HMR
-   - **Solution**: Refresh the page if hand tracking stops
-
-2. **Camera Permission**
-   - Some browsers require HTTPS for webcam access
-   - **Solution**: Replit provides HTTPS by default
-
-3. **Gmail API Rate Limits**
-   - Google limits API calls per user
-   - **Solution**: Demo mode fallback when API unavailable
-
-4. **Gesture Accuracy**
-   - Hand tracking works best in good lighting
-   - **Solution**: Ensure face is well-lit and background is uncluttered
-
-5. **Browser Compatibility**
-   - MediaPipe works best in Chrome/Edge
-   - **Solution**: Use Chromium-based browser for best experience
 
 ---
 

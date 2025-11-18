@@ -105,20 +105,14 @@ Each corner represents **25% of the screen**:
 
 ---
 
-### 👊 Fist (Undo) - *Future Feature*
-
-**Status**: ⚠️ **NOT CURRENTLY AVAILABLE**
-
-**Current workaround**: Press the **U key** on your keyboard to undo
+### 👎 Thumbs down (Undo) 
 
 **Purpose**: Undo the last email sorting action
 
-**Planned behavior** (not yet implemented):
+**How to Perform** :
 1. Make a fist gesture
 2. Last sorted email returns to inbox
 3. Gmail label is removed
-
-**Why not implemented yet**: Fist gesture detection requires different hand landmark analysis. For now, use the keyboard shortcut (**U key**) which works immediately.
 
 ---
 
